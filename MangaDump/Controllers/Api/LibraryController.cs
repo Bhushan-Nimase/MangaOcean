@@ -91,11 +91,24 @@ public class LibraryController(AppDbContext db) : ControllerBase
         if (!await db.Chapters.AnyAsync(c => c.MangaId == mangaId && c.Number == request.ChapterNumber, ct))
             return NotFound();
 
+        // Hot path (fires while reading): a single UPDATE when the row exists, no SELECT first
+        var uid = UserId;
+        var now = DateTime.UtcNow;
+        var rows = await db.LibraryEntries
+            .Where(e => e.UserId == uid && e.MangaId == mangaId)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(e => e.LastChapterNumber, (decimal?)request.ChapterNumber)
+                .SetProperty(e => e.LastPageNumber, (int?)request.PageNumber)
+                .SetProperty(e => e.LastReadAt, (DateTime?)now)
+                .SetProperty(e => e.UpdatedAt, now), ct);
+        if (rows > 0) return NoContent();
+
+        // first time reading this manga: create the row
         var entry = await UpsertAsync(mangaId, e =>
         {
             e.LastChapterNumber = request.ChapterNumber;
             e.LastPageNumber = request.PageNumber;
-            e.LastReadAt = DateTime.UtcNow;
+            e.LastReadAt = now;
         }, ct);
 
         if (entry is null) return NotFound();

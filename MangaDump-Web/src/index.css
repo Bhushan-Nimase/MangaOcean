@@ -1,47 +1,48 @@
 @import "tailwindcss";
 
 /*
-  Palette: warm paper and ink with a vermilion (hanko-stamp red) accent.
-  Light = paper, Dark = ink. All colours come from these variables, so a theme is just a swap.
+  Plain, flat, content-first (think Comick / Comix): neutral greys, one orange accent,
+  thin borders, no shadows or gradients. Every colour is a variable, so light/dark is just a swap.
 */
 :root {
-  --paper: #f4efe6;
-  --card: #fffcf5;
-  --sunk: #ebe4d6;
-  --ink: #221d17;
-  --mute: #6b6256;
-  --line: #d9cfbd;
+  --paper: #f4f4f1;
+  --card: #ffffff;
+  --sunk: #ecece8;
+  --ink: #17181a;
+  --mute: #686a71;
+  --line: #dadad4;
 
-  --accent: #c2412b;
-  --accent-hover: #a63421;
-  --accent-ink: #fff7f0;
-  --accent-soft: #f4ddd3;
+  --accent: #d9481f;
+  --accent-hover: #bd3b15;
+  --accent-ink: #ffffff;
+  --accent-soft: #fbe6de;
 
-  --sage: #4d7155;
-  --sage-soft: #dde8dc;
-  --ochre: #94651a;
-  --ochre-soft: #f0e2c2;
+  --sage: #2c7a52;
+  --sage-soft: #dcefe4;
+  --ochre: #96660f;
+  --ochre-soft: #f6e8c6;
 
+  --page-x: 1rem;
   color-scheme: light;
 }
 
 :root[data-theme='dark'] {
-  --paper: #14120f;
-  --card: #1d1a15;
-  --sunk: #26221b;
-  --ink: #ece5d8;
-  --mute: #a1978a;
-  --line: #36312a;
+  --paper: #0f1012;
+  --card: #17181b;
+  --sunk: #1f2024;
+  --ink: #e9e9ec;
+  --mute: #9b9ca4;
+  --line: #2b2c31;
 
-  --accent: #e8664b;
-  --accent-hover: #f17c64;
-  --accent-ink: #1b0e09;
-  --accent-soft: #3b211a;
+  --accent: #f0653a;
+  --accent-hover: #ff7b52;
+  --accent-ink: #1b0e08;
+  --accent-soft: #3a2018;
 
-  --sage: #90b698;
-  --sage-soft: #202f26;
-  --ochre: #d8a84f;
-  --ochre-soft: #332a10;
+  --sage: #7fc29b;
+  --sage-soft: #1c2e24;
+  --ochre: #dcae52;
+  --ochre-soft: #332a12;
 
   color-scheme: dark;
 }
@@ -49,24 +50,41 @@
 /* No saved choice -> follow the operating system */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --paper: #14120f;
-    --card: #1d1a15;
-    --sunk: #26221b;
-    --ink: #ece5d8;
-    --mute: #a1978a;
-    --line: #36312a;
+    --paper: #0f1012;
+    --card: #17181b;
+    --sunk: #1f2024;
+    --ink: #e9e9ec;
+    --mute: #9b9ca4;
+    --line: #2b2c31;
 
-    --accent: #e8664b;
-    --accent-hover: #f17c64;
-    --accent-ink: #1b0e09;
-    --accent-soft: #3b211a;
+    --accent: #f0653a;
+    --accent-hover: #ff7b52;
+    --accent-ink: #1b0e08;
+    --accent-soft: #3a2018;
 
-    --sage: #90b698;
-    --sage-soft: #202f26;
-    --ochre: #d8a84f;
-    --ochre-soft: #332a10;
+    --sage: #7fc29b;
+    --sage-soft: #1c2e24;
+    --ochre: #dcae52;
+    --ochre-soft: #332a12;
 
     color-scheme: dark;
+  }
+}
+
+/* Page padding grows with the screen; the header, <main> and the reader all share it */
+@media (min-width: 40rem) {
+  :root {
+    --page-x: 1.5rem;
+  }
+}
+@media (min-width: 64rem) {
+  :root {
+    --page-x: 2.5rem;
+  }
+}
+@media (min-width: 96rem) {
+  :root {
+    --page-x: 4rem;
   }
 }
 
@@ -86,13 +104,32 @@
   --color-ochre: var(--ochre);
   --color-ochre-soft: var(--ochre-soft);
 
-  --font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
+  /* aliases, so older class names still resolve to the same palette */
+  --color-border: var(--line);
+  --color-text-primary: var(--ink);
+  --color-text-secondary: var(--mute);
+  --color-text-muted: var(--mute);
+  --color-bg-primary: var(--paper);
+  --color-bg-secondary: var(--card);
+  --color-bg-tertiary: var(--sunk);
+
+  --font-display: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   @apply bg-paper text-ink antialiased;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  transition: background-color 0.2s, color 0.2s;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.01em;
 }
 
 ::selection {
@@ -105,30 +142,51 @@ body {
   outline-offset: 2px;
 }
 
-/* ---------- Shared building blocks ---------- */
-
-.input {
-  @apply w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink outline-none transition placeholder:text-mute/70 focus:border-accent;
+/* iOS Safari zooms into inputs under 16px */
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+@media (min-width: 40rem) {
+  input,
+  select,
+  textarea {
+    font-size: 14px;
+  }
 }
 
-.btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-ink transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50;
-}
+/* ---------- Building blocks ---------- */
 
-.btn-quiet {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink transition hover:bg-sunk disabled:cursor-not-allowed disabled:opacity-50;
-}
-
-.btn-danger {
-  @apply inline-flex items-center justify-center rounded-lg border border-accent/40 px-3 py-1.5 text-xs font-medium text-accent transition hover:bg-accent-soft;
+.wrap {
+  width: 100%;
+  max-width: 1800px;
+  margin-inline: auto;
+  padding-inline: var(--page-x);
 }
 
 .card {
-  @apply rounded-xl border border-line bg-card;
+  @apply rounded-lg border border-line bg-card;
+}
+
+.input {
+  @apply w-full rounded-md border border-line bg-card px-3 py-2 text-sm text-ink outline-none transition placeholder:text-mute focus:border-accent;
+}
+
+.btn {
+  @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-accent-ink transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.btn-quiet {
+  @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-line bg-card px-3 py-2 text-sm text-ink transition hover:bg-sunk disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.btn-danger {
+  @apply inline-flex items-center justify-center rounded-md border border-accent/40 px-3 py-1.5 text-xs font-medium text-accent transition hover:bg-accent-soft;
 }
 
 .chip {
-  @apply inline-flex items-center gap-1 rounded-full border border-line px-3 py-1 text-xs text-mute transition hover:border-mute hover:text-ink;
+  @apply inline-flex items-center gap-1 rounded-full border border-line bg-card px-3 py-1 text-xs text-mute transition hover:border-mute hover:text-ink;
 }
 
 .chip-on {
@@ -140,46 +198,74 @@ body {
 }
 
 .notice-err {
-  @apply rounded-lg border border-accent/30 bg-accent-soft px-3 py-2 text-sm text-accent;
+  @apply rounded-md border border-accent/30 bg-accent-soft px-3 py-2 text-sm text-accent;
 }
 
 .notice-ok {
-  @apply rounded-lg border border-sage/30 bg-sage-soft px-3 py-2 text-sm text-sage;
+  @apply rounded-md border border-sage/30 bg-sage-soft px-3 py-2 text-sm text-sage;
 }
 
-/* ---------- Full-screen layout ---------- */
-
-html,
-body,
-#root {
-  min-height: 100%;
+.section-title {
+  @apply text-lg font-bold sm:text-xl;
 }
 
-html {
-  -webkit-text-size-adjust: 100%;
-}
-
-/* Horizontal page padding that grows with the screen: used by the header and <main> so they line up */
-.page-x {
-  @apply px-4 sm:px-6 lg:px-10 2xl:px-16;
-}
-
-/* Cover grid: as many columns as fit, from 2 on a phone to 8+ on a wide monitor */
+/* Cover grid: as many columns as fit, 2 on a phone up to 8+ on a wide monitor */
 .poster-grid {
   display: grid;
-  gap: 1.5rem 1rem;
-  grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr));
+  gap: 1.25rem 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
 }
-
 @media (min-width: 40rem) {
   .poster-grid {
-    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+    gap: 1.5rem 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  }
+}
+@media (min-width: 100rem) {
+  .poster-grid {
+    grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
   }
 }
 
-@media (min-width: 100rem) {
-  .poster-grid {
-    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-    gap: 2rem 1.25rem;
+/* Horizontal row of covers that scrolls sideways (hidden scrollbar, snaps to cards) */
+.poster-row {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  margin-inline: calc(var(--page-x) * -1);
+  padding-inline: var(--page-x);
+  padding-bottom: 0.25rem;
+}
+.poster-row::-webkit-scrollbar {
+  display: none;
+}
+.poster-row > * {
+  flex: 0 0 auto;
+  width: 8.5rem;
+  scroll-snap-align: start;
+}
+@media (min-width: 40rem) {
+  .poster-row {
+    gap: 1rem;
   }
+  .poster-row > * {
+    width: 10rem;
+  }
+}
+@media (min-width: 100rem) {
+  .poster-row > * {
+    width: 11.5rem;
+  }
+}
+
+.skeleton {
+  @apply animate-pulse rounded-md bg-sunk;
+}
+
+/* Slim scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
 }

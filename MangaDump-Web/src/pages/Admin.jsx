@@ -17,7 +17,7 @@ export default function Admin() {
     <div>
       <h1 className="mb-6 font-display text-3xl font-bold">Admin</h1>
 
-      <div className="mb-6 flex gap-6 border-b border-line">
+      <div className="mb-6 flex gap-6 border-b border-border">
         {[
           ['manga', 'Manga'],
           ['chapters', 'Chapters & pages'],
@@ -27,7 +27,7 @@ export default function Admin() {
             key={key}
             onClick={() => setTab(key)}
             className={`-mb-px border-b-2 pb-2 text-sm transition ${
-              tab === key ? 'border-accent font-semibold text-ink' : 'border-transparent text-mute hover:text-ink'
+              tab === key ? 'border-accent font-semibold text-text-primary' : 'border-transparent text-text-muted hover:text-text-primary'
             }`}
           >
             {label}
@@ -190,7 +190,7 @@ function MangaTab({ flash }) {
             type="file"
             accept="image/*"
             onChange={(e) => setCover(e.target.files[0] ?? null)}
-            className="text-sm text-mute"
+            className="text-sm text-text-muted"
           />
         </div>
 
@@ -201,7 +201,7 @@ function MangaTab({ flash }) {
 
       <div>
         <h2 className="mb-3 font-display text-xl font-bold">All manga ({list.length})</h2>
-        <ul className="card divide-y divide-line overflow-hidden">
+        <ul className="card divide-y divide-border overflow-hidden">
           {list.map((m) => (
             <li key={m.id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
               <span className="truncate">{m.title}</span>
@@ -215,7 +215,7 @@ function MangaTab({ flash }) {
               </span>
             </li>
           ))}
-          {list.length === 0 && <li className="px-4 py-6 text-center text-mute">Nothing yet.</li>}
+          {list.length === 0 && <li className="px-4 py-6 text-center text-text-muted">Nothing yet.</li>}
         </ul>
       </div>
     </div>
@@ -341,14 +341,14 @@ function ChaptersTab({ flash }) {
             <button className="btn">Add chapter</button>
           </form>
 
-          <ul className="card divide-y divide-line overflow-hidden">
+          <ul className="card divide-y divide-border overflow-hidden">
             {manga.chapters.map((c) => (
               <li key={c.id} className="text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                   <span>
                     Chapter {c.number}
-                    {c.title ? <span className="text-mute"> — {c.title}</span> : null}
-                    <span className="ml-2 text-xs text-mute">{c.pageCount} pages</span>
+                    {c.title ? <span className="text-text-muted"> — {c.title}</span> : null}
+                    <span className="ml-2 text-xs text-text-muted">{c.pageCount} pages</span>
                   </span>
                   <span className="flex items-center gap-2">
                     <button className="btn-quiet !px-3 !py-1.5 text-xs" onClick={() => togglePages(c)}>
@@ -375,14 +375,14 @@ function ChaptersTab({ flash }) {
                 </div>
 
                 {openId === c.id && (
-                  <div className="border-t border-line bg-sunk px-4 py-4">
+                  <div className="border-t border-border bg-bg-tertiary px-4 py-4">
                     {pages.length === 0 ? (
-                      <p className="text-mute">No pages uploaded yet.</p>
+                      <p className="text-text-muted">No pages uploaded yet.</p>
                     ) : (
                       <div className="grid grid-cols-3 gap-3 sm:grid-cols-5 md:grid-cols-6">
                         {pages.map((p) => (
                           <div key={p.id} className="group relative">
-                            <img src={p.imageUrl} alt={`Page ${p.pageNumber}`} loading="lazy" className="aspect-[2/3] w-full rounded border border-line object-cover" />
+                            <img src={p.imageUrl} alt={`Page ${p.pageNumber}`} loading="lazy" className="aspect-[2/3] w-full rounded border border-border object-cover" />
                             <span className="absolute left-1 top-1 rounded bg-black/70 px-1.5 text-[10px] text-white">{p.pageNumber}</span>
                             <button
                               onClick={() => removePage(c, p)}
@@ -399,9 +399,9 @@ function ChaptersTab({ flash }) {
                 )}
               </li>
             ))}
-            {manga.chapters.length === 0 && <li className="px-4 py-6 text-center text-mute">No chapters yet.</li>}
+            {manga.chapters.length === 0 && <li className="px-4 py-6 text-center text-text-muted">No chapters yet.</li>}
           </ul>
-          <p className="text-xs text-mute">
+          <p className="text-xs text-text-muted">
             Uploaded pages are numbered in the order the files are selected — pick them in reading order.
           </p>
         </>
@@ -447,7 +447,7 @@ function GenresTab({ flash }) {
         <input className="input" placeholder="New genre" value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} />
         <button className="btn">Add</button>
       </form>
-      <ul className="card divide-y divide-line overflow-hidden">
+      <ul className="card divide-y divide-border overflow-hidden">
         {genres.map((g) => (
           <li key={g.id} className="flex items-center justify-between px-4 py-2.5 text-sm">
             {g.name}

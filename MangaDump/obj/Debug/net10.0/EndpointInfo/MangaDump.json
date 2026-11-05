@@ -614,6 +614,35 @@
         }
       }
     },
+    "/api/home": {
+      "get": {
+        "tags": [
+          "HomeFeed"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/library": {
       "get": {
         "tags": [
@@ -1433,6 +1462,83 @@
           }
         }
       },
+      "FeaturedDto": {
+        "required": [
+          "id",
+          "title",
+          "slug",
+          "coverImageUrl",
+          "description",
+          "status",
+          "genres",
+          "followerCount",
+          "likeCount",
+          "firstChapterNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "coverImageUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/MangaStatus"
+          },
+          "genres": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "followerCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "likeCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "firstChapterNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
       "FilterSettingsDto": {
         "type": "object",
         "properties": {
@@ -1497,6 +1603,41 @@
             "maxLength": 100,
             "minLength": 1,
             "type": "string"
+          }
+        }
+      },
+      "HomeDto": {
+        "required": [
+          "featured",
+          "latest",
+          "topFollowed",
+          "newlyAdded"
+        ],
+        "type": "object",
+        "properties": {
+          "featured": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeaturedDto"
+            }
+          },
+          "latest": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MangaListItemDto"
+            }
+          },
+          "topFollowed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MangaListItemDto"
+            }
+          },
+          "newlyAdded": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MangaListItemDto"
+            }
           }
         }
       },
@@ -1804,7 +1945,10 @@
           "coverImageUrl",
           "status",
           "genres",
-          "chapterCount"
+          "chapterCount",
+          "latestChapterNumber",
+          "latestChapterAt",
+          "followerCount"
         ],
         "type": "object",
         "properties": {
@@ -1838,6 +1982,30 @@
             }
           },
           "chapterCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "latestChapterNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "latestChapterAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "followerCount": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "integer",
@@ -2150,6 +2318,9 @@
     },
     {
       "name": "Genres"
+    },
+    {
+      "name": "HomeFeed"
     },
     {
       "name": "Library"

@@ -82,6 +82,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             e.HasIndex(x => x.Slug).IsUnique();
             e.HasIndex(x => x.Title);
             e.HasIndex(x => x.UpdatedAt);
+            e.HasIndex(x => x.CreatedAt); // "newest" sort + home feed
 
             e.HasMany(x => x.Genres).WithMany(g => g.Mangas);
         });
@@ -92,6 +93,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             e.Property(x => x.Title).HasMaxLength(300);
 
             e.HasIndex(x => new { x.MangaId, x.Number }).IsUnique();
+            e.HasIndex(x => new { x.MangaId, x.PublishedAt }); // MAX(PublishedAt) per manga for "latest updates"
 
             e.HasOne(x => x.Manga)
                 .WithMany(m => m.Chapters)

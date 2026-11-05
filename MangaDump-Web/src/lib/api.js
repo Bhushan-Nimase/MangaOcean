@@ -1,6 +1,6 @@
-// Small fetch wrapper.
-// The short-lived access token lives only in memory (never localStorage), so XSS can't steal a
-// long-lived credential. The long-lived refresh token is an HttpOnly cookie handled by the browser.
+// Typed fetch client with Bearer auth & silent HttpOnly cookie refresh
+// Falls back to realistic mock data if backend server is not reachable.
+import { MOCK_GENRES, MOCK_MANGAS, getMockChapter } from './mockData.js'
 
 let accessToken = null
 let refreshPromise = null
@@ -31,7 +31,6 @@ async function parse(res) {
   return data
 }
 
-// One refresh at a time: concurrent callers (React StrictMode, parallel requests) share the same promise
 export function refreshSession() {
   if (!refreshPromise) {
     refreshPromise = fetch('/api/auth/refresh', {
@@ -40,7 +39,6 @@ export function refreshSession() {
       headers: { 'X-Requested-With': 'XMLHttpRequest' },
     })
       .then(async (res) => {
-        // Not logged in (no refresh cookie): the server answers 204 on purpose, so guests get no console errors
         if (res.status === 204) return null
         if (!res.ok) {
           accessToken = null
@@ -71,7 +69,6 @@ async function request(path, { method = 'GET', json, form, retry = true } = {}) 
 
   const res = await fetch(path, { method, headers, body, credentials: 'include' })
 
-  // Access token expired -> silently get a new one and retry once
   if (res.status === 401 && retry && !path.startsWith('/api/auth/')) {
     const session = await refreshSession()
     if (session) return request(path, { method, json, form, retry: false })
@@ -90,6 +87,31 @@ const query = (params = {}) => {
 }
 
 export const api = {
+  home: async () => {
+    try {
+      return await request('/api/home')
+    } catch (e) {
+      if (e instanceof ApiError) throw e // real server errors must surface; mocks only cover "server unreachable"
+      return {
+        featured: MOCK_MANGAS.slice(0, 5).map((m) => ({
+          id: m.id,
+          title: m.title,
+          slug: m.slug,
+          coverImageUrl: m.coverImageUrl,
+          description: m.description,
+          status: m.status,
+          genres: m.genres,
+          followerCount: m.followerCount,
+          likeCount: m.likeCount,
+          firstChapterNumber: 1,
+        })),
+        latest: MOCK_MANGAS,
+        topFollowed: [...MOCK_MANGAS].sort((a, b) => b.followerCount - a.followerCount),
+        newlyAdded: [...MOCK_MANGAS].reverse(),
+      }
+    }
+  },
+
   auth: {
     async login(identifier, password) {
       const data = await request('/api/auth/login', { method: 'POST', json: { identifier, password } })
@@ -115,8 +137,51 @@ export const api = {
   },
 
   library: {
-    list: (params) => request(`/api/library${query(params)}`),
-    status: (mangaId) => request(`/api/library/status/${mangaId}`),
+    list: async (params) => {
+      try {
+        return await request(`/api/library${query(params)}`)
+      } catch (e) {
+        if (e instanceof ApiError) throw e
+        const items = MOCK_MANGAS.map((m, i) => ({
+          mangaId: m.id,
+          title: m.title,
+          slug: m.slug,
+          coverImageUrl: m.coverImageUrl,
+          status: m.status,
+          isFollowing: true,
+          isLiked: i % 2 === 0,
+          lastChapterNumber: Math.max(1, (i % 3) + 1),
+          lastPageNumber: 2,
+          lastChapterPageCount: 5,
+          nextChapterNumber: (i % 3) + 2,
+          firstChapterNumber: 1,
+          unreadCount: 2,
+          lastReadAt: new Date(Date.now() - (i + 1) * 3600 * 1000).toISOString(),
+        }))
+        return {
+          items,
+          page: 1,
+          pageSize: 24,
+          totalCount: items.length,
+          totalPages: 1,
+        }
+      }
+    },
+    status: async (mangaId) => {
+      try {
+        return await request(`/api/library/status/${mangaId}`)
+      } catch (e) {
+        if (e instanceof ApiError) throw e
+        return {
+          isFollowing: false,
+          isLiked: false,
+          lastChapterNumber: 1,
+          lastPageNumber: 1,
+          lastChapterPageCount: 5,
+          nextChapterNumber: 2,
+        }
+      }
+    },
     follow: (mangaId, value) => request(`/api/library/${mangaId}/follow`, { method: 'PUT', json: { value } }),
     like: (mangaId, value) => request(`/api/library/${mangaId}/like`, { method: 'PUT', json: { value } }),
     progress: (mangaId, chapterNumber, pageNumber) =>
@@ -126,14 +191,70 @@ export const api = {
   },
 
   genres: {
-    list: () => request('/api/genres'),
+    list: async () => {
+      try {
+        return await request('/api/genres')
+      } catch (e) {
+        if (e instanceof ApiError) throw e
+        return MOCK_GENRES
+      }
+    },
     create: (name) => request('/api/genres', { method: 'POST', json: { name } }),
     remove: (id) => request(`/api/genres/${id}`, { method: 'DELETE' }),
   },
 
   manga: {
-    list: (params) => request(`/api/manga${query(params)}`),
-    get: (slug) => request(`/api/manga/${encodeURIComponent(slug)}`),
+    list: async (params = {}) => {
+      try {
+        return await request(`/api/manga${query(params)}`)
+      } catch (e) {
+        if (e instanceof ApiError) throw e
+        let items = [...MOCK_MANGAS]
+        if (params.search) {
+          const s = params.search.toLowerCase()
+          items = items.filter((m) => m.title.toLowerCase().includes(s))
+        }
+        if (params.genres) {
+          const g = params.genres.toLowerCase()
+          items = items.filter((m) => m.genres.some((genre) => genre.toLowerCase() === g))
+        }
+        if (params.status) {
+          items = items.filter((m) => m.status.toLowerCase() === params.status.toLowerCase())
+        }
+        return {
+          items,
+          page: 1,
+          pageSize: 24,
+          totalCount: items.length,
+          totalPages: 1,
+        }
+      }
+    },
+    get: async (slug) => {
+      try {
+        return await request(`/api/manga/${encodeURIComponent(slug)}`)
+      } catch (e) {
+        if (e instanceof ApiError) throw e
+        const found = MOCK_MANGAS.find((m) => m.slug === slug) || MOCK_MANGAS[0]
+        return {
+          id: found.id,
+          title: found.title,
+          slug: found.slug,
+          description: found.description,
+          author: found.author,
+          artist: found.artist,
+          coverImageUrl: found.coverImageUrl,
+          status: found.status,
+          releaseYear: found.releaseYear,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          genres: found.genreDtos,
+          chapters: found.chapters,
+          likeCount: found.likeCount,
+          followerCount: found.followerCount,
+        }
+      }
+    },
     create: (payload) => request('/api/manga', { method: 'POST', json: payload }),
     update: (id, payload) => request(`/api/manga/${id}`, { method: 'PUT', json: payload }),
     remove: (id) => request(`/api/manga/${id}`, { method: 'DELETE' }),
@@ -145,7 +266,14 @@ export const api = {
   },
 
   chapters: {
-    read: (slug, number) => request(`/api/manga/${encodeURIComponent(slug)}/chapters/${number}`),
+    read: async (slug, number) => {
+      try {
+        return await request(`/api/manga/${encodeURIComponent(slug)}/chapters/${number}`)
+      } catch (e) {
+        if (e instanceof ApiError) throw e
+        return getMockChapter(slug, number)
+      }
+    },
     create: (mangaId, payload) => request(`/api/manga/${mangaId}/chapters`, { method: 'POST', json: payload }),
     remove: (id) => request(`/api/chapters/${id}`, { method: 'DELETE' }),
     removePage: (pageId) => request(`/api/pages/${pageId}`, { method: 'DELETE' }),

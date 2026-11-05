@@ -1,0 +1,15 @@
+C:\Users\Bhushan\Desktop\Asher\MangaOcean\MangaDump\wwwroot\assets\Admin-BacuTAxC.js
+C:\Users\Bhushan\Desktop\Asher\MangaOcean\MangaDump\wwwroot\assets\Icons-DG0SHsSA.js
+C:\Users\Bhushan\Desktop\Asher\MangaOcean\MangaDump\wwwroot\assets\index-BNpYukQ9.css
+C:\Users\Bhushan\Desktop\Asher\MangaOcean\MangaDump\wwwroot\assets\index-BqGprCEK.js
+C:\Users\Bhushan\Desktop\Asher\MangaOcean\MangaDump\wwwroot\assets\Library-Z1ky0Gqb.js
+C:\Users\Bhushan\Desktop\Asher\MangaOcean\MangaDump\wwwroot\assets\Login-Bq2QuniM.js
+C:\Users\Bhushan\Desktop\Asher\MangaOcean\MangaDump\wwwroot\assets\MangaCard-IDi3Q_dG.js
+C:\Users\Bhushan\Desktop\Asher\MangaOcean\MangaDump\wwwroot\assets\MangaDetail-Bmtn33rW.js
+C:\Users\Bhushan\Desktop\Asher\MangaOcean\MangaDump\wwwroot\assets\NotFound-CRWwHmVt.js
+C:\Users\Bhushan\Desktop\Asher\MangaOcean\MangaDump\wwwroot\assets\proxy-DjktOJQA.js
+C:\Users\Bhushan\Desktop\Asher\MangaOcean\MangaDump\wwwroot\assets\Reader-BVuisNNR.js
+C:\Users\Bhushan\Desktop\Asher\MangaOcean\MangaDump\wwwroot\assets\Register-CEnyfxqc.js
+C:\Users\Bhushan\Desktop\Asher\MangaOcean\MangaDump\wwwroot\assets\resume-bd2bH2jL.js
+C:\Users\Bhushan\Desktop\Asher\MangaOcean\MangaDump\wwwroot\assets\Search-DRnYQxeq.js
+C:\Users\Bhushan\Desktop\Asher\MangaOcean\MangaDump\wwwroot\assets\StatusBadge-BnpsXpgY.js

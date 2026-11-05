@@ -9,49 +9,34 @@ using Microsoft.EntityFrameworkCore;
 namespace MangaDump.Controllers.Api;
 
 [ApiController]
-public class ChaptersController(AppDbContext db, IFileStorage storage) : ControllerBase
+public class ChaptersController(AppDbContext db, IFileStorage storage, ContentCache content) : ControllerBase
 {
     // GET api/manga/one-piece/chapters/12.5   -> everything the reader screen needs
     [HttpGet("api/manga/{slug}/chapters/{number:decimal}")]
     public async Task<ActionResult<ChapterReaderDto>> Read(string slug, decimal number, CancellationToken ct)
     {
-        var chapter = await db.Chapters
-            .AsNoTracking()
-            .Where(c => c.Manga.Slug == slug && c.Number == number)
-            .Select(c => new
-            {
-                c.Id,
-                c.MangaId,
-                MangaTitle = c.Manga.Title,
-                MangaSlug = c.Manga.Slug,
-                c.Number,
-                c.Title,
-                c.PublishedAt,
-                Pages = c.Pages
-                    .OrderBy(p => p.PageNumber)
-                    .Select(p => new PageDto(p.Id, p.PageNumber, p.ImageUrl))
-                    .ToList()
-            })
-            .FirstOrDefaultAsync(ct);
+        // pages + previous/next in one round trip; cached until an admin edit (the key space is capped)
+        var dto = await content.Get($"read:{slug.ToLowerInvariant()}:{number}", TimeSpan.FromMinutes(10), () =>
+            db.Chapters
+                .AsNoTracking()
+                .Where(c => c.Manga.Slug == slug && c.Number == number)
+                .Select(c => new ChapterReaderDto(
+                    c.Id,
+                    c.MangaId,
+                    c.Manga.Title,
+                    c.Manga.Slug,
+                    c.Number,
+                    c.Title,
+                    c.PublishedAt,
+                    c.Pages.OrderBy(p => p.PageNumber).Select(p => new PageDto(p.Id, p.PageNumber, p.ImageUrl)).ToList(),
+                    c.Manga.Chapters.Where(x => x.Number < c.Number).OrderByDescending(x => x.Number)
+                        .Select(x => (decimal?)x.Number).FirstOrDefault(),
+                    c.Manga.Chapters.Where(x => x.Number > c.Number).OrderBy(x => x.Number)
+                        .Select(x => (decimal?)x.Number).FirstOrDefault()))
+                .FirstOrDefaultAsync(ct));
 
-        if (chapter is null) return NotFound();
-
-        var previous = await db.Chapters
-            .Where(c => c.MangaId == chapter.MangaId && c.Number < number)
-            .OrderByDescending(c => c.Number)
-            .Select(c => (decimal?)c.Number)
-            .FirstOrDefaultAsync(ct);
-
-        var next = await db.Chapters
-            .Where(c => c.MangaId == chapter.MangaId && c.Number > number)
-            .OrderBy(c => c.Number)
-            .Select(c => (decimal?)c.Number)
-            .FirstOrDefaultAsync(ct);
-
-        return new ChapterReaderDto(
-            chapter.Id, chapter.MangaId, chapter.MangaTitle, chapter.MangaSlug,
-            chapter.Number, chapter.Title, chapter.PublishedAt,
-            chapter.Pages, previous, next);
+        if (dto is null) return NotFound();
+        return dto;
     }
 
     // GET api/chapters/7
@@ -72,18 +57,13 @@ public class ChaptersController(AppDbContext db, IFileStorage storage) : Control
             return NotFound();
 
         if (await db.Chapters.AnyAsync(c => c.MangaId == mangaId && c.Number == request.Number, ct))
-            return DuplicateChapter(request.Number);
+            return Duplicate(request.Number);
 
-        var chapter = new Chapter
-        {
-            MangaId = mangaId,
-            Number = request.Number,
-            Title = request.Title
-        };
+        var chapter = new Chapter { MangaId = mangaId, Number = request.Number, Title = request.Title };
 
         db.Chapters.Add(chapter);
         await db.SaveChangesAsync(ct);
-        await TouchMangaAsync(mangaId, ct);
+        await TouchAsync(mangaId, ct);
 
         var dto = new ChapterSummaryDto(chapter.Id, chapter.Number, chapter.Title, chapter.PublishedAt, 0);
         return CreatedAtAction(nameof(GetById), new { id = chapter.Id }, dto);
@@ -98,15 +78,15 @@ public class ChaptersController(AppDbContext db, IFileStorage storage) : Control
         if (chapter is null) return NotFound();
 
         if (await db.Chapters.AnyAsync(c => c.MangaId == chapter.MangaId && c.Number == request.Number && c.Id != id, ct))
-            return DuplicateChapter(request.Number);
+            return Duplicate(request.Number);
 
         chapter.Number = request.Number;
         chapter.Title = request.Title;
         await db.SaveChangesAsync(ct);
-        await TouchMangaAsync(chapter.MangaId, ct);
+        await TouchAsync(chapter.MangaId, ct);
 
-        var pageCount = await db.ChapterPages.CountAsync(p => p.ChapterId == id, ct);
-        return new ChapterSummaryDto(chapter.Id, chapter.Number, chapter.Title, chapter.PublishedAt, pageCount);
+        var pages = await db.ChapterPages.CountAsync(p => p.ChapterId == id, ct);
+        return new ChapterSummaryDto(chapter.Id, chapter.Number, chapter.Title, chapter.PublishedAt, pages);
     }
 
     // DELETE api/chapters/7
@@ -126,9 +106,9 @@ public class ChaptersController(AppDbContext db, IFileStorage storage) : Control
             .Select(p => p.ImageUrl)
             .ToListAsync(ct);
 
-        // Pages are removed by the database (cascade)
+        // its pages go with it (cascade)
         await db.Chapters.Where(c => c.Id == id).ExecuteDeleteAsync(ct);
-        await TouchMangaAsync(mangaId.Value, ct);
+        await TouchAsync(mangaId.Value, ct);
 
         foreach (var url in files) storage.Delete(url);
 
@@ -160,35 +140,35 @@ public class ChaptersController(AppDbContext db, IFileStorage storage) : Control
                 return Problem(statusCode: StatusCodes.Status400BadRequest, title: error);
         }
 
-        var nextNumber = (await db.ChapterPages
+        var next = (await db.ChapterPages
             .Where(p => p.ChapterId == id)
             .MaxAsync(p => (int?)p.PageNumber, ct) ?? 0) + 1;
 
-        var savedUrls = new List<string>(files.Count);
-        var newPages = new List<ChapterPage>(files.Count);
+        var urls = new List<string>(files.Count);
+        var pages = new List<ChapterPage>(files.Count);
 
         try
         {
             foreach (var file in files)
             {
                 var url = await storage.SaveAsync(file, $"pages/{id}", ct);
-                savedUrls.Add(url);
-                newPages.Add(new ChapterPage { ChapterId = id, PageNumber = nextNumber++, ImageUrl = url });
+                urls.Add(url);
+                pages.Add(new ChapterPage { ChapterId = id, PageNumber = next++, ImageUrl = url });
             }
 
-            db.ChapterPages.AddRange(newPages);
+            db.ChapterPages.AddRange(pages); // one batched INSERT round trip
             await db.SaveChangesAsync(ct);
         }
         catch
         {
-            // don't leave orphaned files behind if anything failed
-            foreach (var url in savedUrls) storage.Delete(url);
+            // no orphaned files if anything failed
+            foreach (var url in urls) storage.Delete(url);
             throw;
         }
 
-        await TouchMangaAsync(mangaId.Value, ct);
+        await TouchAsync(mangaId.Value, ct);
 
-        return newPages.Select(p => new PageDto(p.Id, p.PageNumber, p.ImageUrl)).ToList();
+        return pages.Select(p => new PageDto(p.Id, p.PageNumber, p.ImageUrl)).ToList();
     }
 
     // DELETE api/pages/55
@@ -204,6 +184,7 @@ public class ChaptersController(AppDbContext db, IFileStorage storage) : Control
         if (url is null) return NotFound();
 
         await db.ChapterPages.Where(p => p.Id == id).ExecuteDeleteAsync(ct);
+        content.Clear();
         storage.Delete(url);
 
         return NoContent();
@@ -211,19 +192,22 @@ public class ChaptersController(AppDbContext db, IFileStorage storage) : Control
 
     // ---------- helpers ----------
 
-    private Task<ChapterSummaryDto?> GetSummaryAsync(int id, CancellationToken ct) =>
+    Task<ChapterSummaryDto?> GetSummaryAsync(int id, CancellationToken ct) =>
         db.Chapters
             .AsNoTracking()
             .Where(c => c.Id == id)
             .Select(c => new ChapterSummaryDto(c.Id, c.Number, c.Title, c.PublishedAt, c.Pages.Count))
             .FirstOrDefaultAsync(ct);
 
-    private ObjectResult DuplicateChapter(decimal number) =>
-        Problem(statusCode: StatusCodes.Status409Conflict,
-            title: $"Chapter {number} already exists for this manga.");
+    ObjectResult Duplicate(decimal number) =>
+        Problem(statusCode: StatusCodes.Status409Conflict, title: $"Chapter {number} already exists for this manga.");
 
-    private Task<int> TouchMangaAsync(int mangaId, CancellationToken ct) =>
-        db.Mangas
+    // bumps "last updated" on the manga and drops cached reads
+    async Task TouchAsync(int mangaId, CancellationToken ct)
+    {
+        await db.Mangas
             .Where(m => m.Id == mangaId)
             .ExecuteUpdateAsync(s => s.SetProperty(m => m.UpdatedAt, DateTime.UtcNow), ct);
+        content.Clear();
+    }
 }

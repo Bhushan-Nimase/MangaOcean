@@ -19,7 +19,10 @@ public record MangaListItemDto(
     string? CoverImageUrl,
     MangaStatus Status,
     List<string> Genres,
-    int ChapterCount);
+    int ChapterCount,
+    decimal? LatestChapterNumber,
+    DateTime? LatestChapterAt,
+    int FollowerCount);
 
 public record ChapterSummaryDto(
     int Id,

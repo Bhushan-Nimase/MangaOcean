@@ -1,60 +1,144 @@
-import { useEffect, useState } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
-import Navbar from './components/Navbar.jsx'
+import { lazy, Suspense } from 'react'
+import { Outlet, Route, Routes } from 'react-router-dom'
+import Layout from './components/layout/Layout.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import Home from './pages/Home.jsx'
-import MangaDetail from './pages/MangaDetail.jsx'
-import Reader from './pages/Reader.jsx'
-import Library from './pages/Library.jsx'
-import Login from './pages/Login.jsx'
-import Register from './pages/Register.jsx'
-import Admin from './pages/Admin.jsx'
-import NotFound from './pages/NotFound.jsx'
+
+// Route-level code splitting: Reader and other screens are separate lazy chunks
+const Browse = lazy(() => import('./pages/Browse.jsx'))
+const MangaDetail = lazy(() => import('./pages/MangaDetail.jsx'))
+const Reader = lazy(() => import('./pages/Reader.jsx'))
+const Library = lazy(() => import('./pages/Library.jsx'))
+const Login = lazy(() => import('./pages/Login.jsx'))
+const Register = lazy(() => import('./pages/Register.jsx'))
+const Admin = lazy(() => import('./pages/Admin.jsx'))
+const NotFound = lazy(() => import('./pages/NotFound.jsx'))
+
+function PageFallback() {
+  return (
+    <div className="w-full py-16 flex justify-center items-center">
+      <div className="w-full max-w-sm p-6 bg-[#171921] border-2 border-black shadow-[4px_4px_0_#000] text-center">
+        <div className="w-8 h-8 mx-auto mb-3 bg-[#E8452C] text-[#F2EDE4] font-heading font-black text-sm flex items-center justify-center border-2 border-black animate-pulse">
+          印
+        </div>
+        <p className="font-mono text-xs uppercase tracking-wider text-[#8A8F9C]">
+          LOADING PLATE...
+        </p>
+      </div>
+    </div>
+  )
+}
 
 export default function App() {
-  const location = useLocation()
-  const isReader = /^\/manga\/[^/]+\/chapter\/[^/]+/.test(location.pathname)
-
-  const [isFullscreen, setIsFullscreen] = useState(false)
-
-  useEffect(() => {
-    const handleFullscreenChange = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement))
-    }
-    document.addEventListener('fullscreenchange', handleFullscreenChange)
-    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange)
-  }, [])
-
   return (
-    // Full-screen: header on top, content fills the rest of the window at any size
-    <div className="flex min-h-dvh w-full flex-col">
-      {!isFullscreen && <Navbar />}
-      <main className={`w-full flex-1 ${isReader ? '' : 'page-x py-6 sm:py-8'}`}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/manga/:slug" element={<MangaDetail />} />
-          <Route path="/manga/:slug/chapter/:number" element={<Reader isFullscreen={isFullscreen} />} />
-          <Route
-            path="/library"
-            element={
-              <ProtectedRoute>
-                <Library />
-              </ProtectedRoute>
-            }
-          />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route
-            path="/admin"
-            element={
-              <ProtectedRoute adminOnly>
+    <Routes>
+      {/* 1. Standalone Full-screen Manga Reader (100dvh, isolated chunk) */}
+      <Route
+        path="/series/:slug/chapter/:number"
+        element={
+          <Suspense fallback={<PageFallback />}>
+            <Reader />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/manga/:slug/chapter/:number"
+        element={
+          <Suspense fallback={<PageFallback />}>
+            <Reader />
+          </Suspense>
+        }
+      />
+
+      {/* 2. Main Site Layout (Sidebar on Desktop, Navbar on Mobile, 100dvh internal scroll) */}
+      <Route element={<Layout />}>
+        <Route path="/" element={<Home />} />
+
+        {/* Catalog & Search */}
+        <Route
+          path="/browse"
+          element={
+            <Suspense fallback={<PageFallback />}>
+              <Browse />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/search"
+          element={
+            <Suspense fallback={<PageFallback />}>
+              <Browse />
+            </Suspense>
+          }
+        />
+
+        {/* Series detail */}
+        <Route
+          path="/series/:slug"
+          element={
+            <Suspense fallback={<PageFallback />}>
+              <MangaDetail />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/manga/:slug"
+          element={
+            <Suspense fallback={<PageFallback />}>
+              <MangaDetail />
+            </Suspense>
+          }
+        />
+
+        {/* Library */}
+        <Route
+          path="/library"
+          element={
+            <Suspense fallback={<PageFallback />}>
+              <Library />
+            </Suspense>
+          }
+        />
+
+        {/* Auth pages */}
+        <Route
+          path="/login"
+          element={
+            <Suspense fallback={<PageFallback />}>
+              <Login />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/register"
+          element={
+            <Suspense fallback={<PageFallback />}>
+              <Register />
+            </Suspense>
+          }
+        />
+
+        {/* Admin management */}
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute adminOnly>
+              <Suspense fallback={<PageFallback />}>
                 <Admin />
-              </ProtectedRoute>
-            }
-          />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </main>
-    </div>
+              </Suspense>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="*"
+          element={
+            <Suspense fallback={<PageFallback />}>
+              <NotFound />
+            </Suspense>
+          }
+        />
+      </Route>
+    </Routes>
   )
 }

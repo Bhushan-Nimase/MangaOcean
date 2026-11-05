@@ -12,7 +12,7 @@ namespace MangaDump.Controllers.Api;
 
 [ApiController]
 [Route("api/[controller]")]
-public class MangaController(AppDbContext db, IFileStorage storage) : ControllerBase
+public class MangaController(AppDbContext db, IFileStorage storage, ContentCache content) : ControllerBase
 {
     // GET api/manga?search=&page=1&pageSize=20                      (public)
     //     &genres=action,comedy&excludeGenres=horror&status=&sort=  (login required)
@@ -21,72 +21,22 @@ public class MangaController(AppDbContext db, IFileStorage storage) : Controller
         [FromQuery] MangaQuery q, CancellationToken ct)
     {
         var page = Math.Max(1, q.Page);
-        var pageSize = Math.Clamp(q.PageSize, 1, 100);
-
+        var size = Math.Clamp(q.PageSize, 1, 100);
         var sort = FilterHelper.NormalizeSort(q.Sort);
         var include = FilterHelper.ParseSlugs(q.Genres);
         var exclude = FilterHelper.ParseSlugs(q.ExcludeGenres);
 
         // Search and paging are open to everyone; filters and sorting are a members-only feature
-        var usesFilters = include.Count > 0 || exclude.Count > 0 || q.Status is not null || sort != FilterHelper.DefaultSort;
-        if (usesFilters && User.Identity?.IsAuthenticated != true)
+        var filtered = include.Count > 0 || exclude.Count > 0 || q.Status is not null || sort != FilterHelper.DefaultSort;
+        if (filtered && User.Identity?.IsAuthenticated != true)
             return Problem(statusCode: StatusCodes.Status401Unauthorized, title: "Log in to use filters and sorting.");
 
-        var query = db.Mangas.AsNoTracking();
+        // Same answer for everyone, so the first few unfiltered pages are cached (small key space)
+        if (!filtered && string.IsNullOrWhiteSpace(q.Search) && page <= 5)
+            return (await content.Get($"list:{page}:{size}", TimeSpan.FromSeconds(30),
+                () => ListAsync(null, include, exclude, null, sort, page, size, ct)))!;
 
-        if (!string.IsNullOrWhiteSpace(q.Search))
-        {
-            // escape LIKE wildcards typed by the user
-            var term = q.Search.Trim()
-                .Replace("\\", "\\\\")
-                .Replace("%", "\\%")
-                .Replace("_", "\\_");
-            var pattern = $"%{term}%";
-            // MySQL's default collation is case-insensitive, so plain LIKE is enough
-            query = query.Where(m => EF.Functions.Like(m.Title, pattern));
-        }
-
-        // must have ALL included genres
-        foreach (var slug in include)
-        {
-            var s = slug;
-            query = query.Where(m => m.Genres.Any(g => g.Slug == s));
-        }
-
-        if (exclude.Count > 0)
-            query = query.Where(m => !m.Genres.Any(g => exclude.Contains(g.Slug)));
-
-        if (q.Status is { } status)
-            query = query.Where(m => m.Status == status);
-
-        var total = await query.CountAsync(ct);
-
-        IOrderedQueryable<Manga> ordered = sort switch
-        {
-            "newest" => query.OrderByDescending(m => m.CreatedAt),
-            "title" => query.OrderBy(m => m.Title),
-            "chapters" => query.OrderByDescending(m => m.Chapters.Count),
-            "popular" => query.OrderByDescending(m => m.LibraryEntries.Count(e => e.IsFollowing)),
-            _ => query.OrderByDescending(m => m.UpdatedAt)
-        };
-
-        var items = total == 0
-            ? []
-            : await ordered
-                .ThenBy(m => m.Id)
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .Select(m => new MangaListItemDto(
-                    m.Id,
-                    m.Title,
-                    m.Slug,
-                    m.CoverImageUrl,
-                    m.Status,
-                    m.Genres.Select(g => g.Name).ToList(),
-                    m.Chapters.Count))
-                .ToListAsync(ct);
-
-        return new PagedResult<MangaListItemDto>(items, page, pageSize, total);
+        return await ListAsync(q.Search, include, exclude, q.Status, sort, page, size, ct);
     }
 
     // GET api/manga/one-piece
@@ -121,6 +71,7 @@ public class MangaController(AppDbContext db, IFileStorage storage) : Controller
 
         db.Mangas.Add(manga);
         await db.SaveChangesAsync(ct);
+        content.Clear();
 
         var dto = await GetDetailAsync(m => m.Id == manga.Id, ct);
         return CreatedAtAction(nameof(GetBySlug), new { slug = manga.Slug }, dto);
@@ -150,6 +101,7 @@ public class MangaController(AppDbContext db, IFileStorage storage) : Controller
         manga.Genres.AddRange(genres);
 
         await db.SaveChangesAsync(ct);
+        content.Clear();
 
         var dto = await GetDetailAsync(m => m.Id == id, ct);
         if (dto is null) return NotFound();
@@ -161,7 +113,6 @@ public class MangaController(AppDbContext db, IFileStorage storage) : Controller
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
-        // Only the columns we need: image URLs, not whole entity graphs
         var cover = await db.Mangas
             .Where(m => m.Id == id)
             .Select(m => new { m.CoverImageUrl })
@@ -175,10 +126,11 @@ public class MangaController(AppDbContext db, IFileStorage storage) : Controller
             .ToListAsync(ct);
         files.Add(cover.CoverImageUrl ?? string.Empty);
 
-        // Chapters, pages and library entries are removed by the database (cascade) in one statement
+        // chapters, pages and library entries go with it (cascade), in one statement
         await db.Mangas.Where(m => m.Id == id).ExecuteDeleteAsync(ct);
+        content.Clear();
 
-        // remove files only after the DB delete succeeded
+        // files only after the DB delete succeeded
         foreach (var url in files) storage.Delete(url);
 
         return NoContent();
@@ -199,6 +151,7 @@ public class MangaController(AppDbContext db, IFileStorage storage) : Controller
         manga.CoverImageUrl = await storage.SaveAsync(file, "covers", ct);
         manga.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync(ct);
+        content.Clear();
 
         storage.Delete(oldUrl);
 
@@ -207,7 +160,56 @@ public class MangaController(AppDbContext db, IFileStorage storage) : Controller
 
     // ---------- helpers ----------
 
-    private Task<MangaDetailDto?> GetDetailAsync(Expression<Func<Manga, bool>> predicate, CancellationToken ct) =>
+    async Task<PagedResult<MangaListItemDto>> ListAsync(
+        string? search, List<string> include, List<string> exclude, MangaStatus? status,
+        string sort, int page, int size, CancellationToken ct)
+    {
+        var query = db.Mangas.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            // escape LIKE wildcards typed by the user (MySQL's default collation is case-insensitive)
+            var term = search.Trim().Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
+            var pattern = $"%{term}%";
+            query = query.Where(m => EF.Functions.Like(m.Title, pattern));
+        }
+
+        // must have ALL included genres
+        foreach (var slug in include)
+        {
+            var s = slug;
+            query = query.Where(m => m.Genres.Any(g => g.Slug == s));
+        }
+
+        if (exclude.Count > 0)
+            query = query.Where(m => !m.Genres.Any(g => exclude.Contains(g.Slug)));
+
+        if (status is { } st)
+            query = query.Where(m => m.Status == st);
+
+        var total = await query.CountAsync(ct);
+        if (total == 0) return new([], page, size, 0);
+
+        IOrderedQueryable<Manga> ordered = sort switch
+        {
+            "newest" => query.OrderByDescending(m => m.CreatedAt),
+            "title" => query.OrderBy(m => m.Title),
+            "chapters" => query.OrderByDescending(m => m.Chapters.Count),
+            "popular" => query.OrderByDescending(m => m.LibraryEntries.Count(e => e.IsFollowing)),
+            _ => query.OrderByDescending(m => m.UpdatedAt)
+        };
+
+        var items = await ordered
+            .ThenBy(m => m.Id)
+            .Skip((page - 1) * size)
+            .Take(size)
+            .Select(MangaProjections.ListItem)
+            .ToListAsync(ct);
+
+        return new(items, page, size, total);
+    }
+
+    Task<MangaDetailDto?> GetDetailAsync(Expression<Func<Manga, bool>> predicate, CancellationToken ct) =>
         db.Mangas
             .AsNoTracking()
             .Where(predicate)
@@ -232,7 +234,7 @@ public class MangaController(AppDbContext db, IFileStorage storage) : Controller
             .FirstOrDefaultAsync(ct);
 
     /// <summary>Returns null when any requested genre id does not exist.</summary>
-    private async Task<List<Genre>?> ResolveGenresAsync(List<int> ids, CancellationToken ct)
+    async Task<List<Genre>?> ResolveGenresAsync(List<int> ids, CancellationToken ct)
     {
         var distinct = ids.Distinct().ToList();
         if (distinct.Count == 0) return [];
@@ -241,8 +243,8 @@ public class MangaController(AppDbContext db, IFileStorage storage) : Controller
         return genres.Count == distinct.Count ? genres : null;
     }
 
-    /// <summary>One query to fetch taken slugs, then pick the first free suffix in memory.</summary>
-    private async Task<string> UniqueSlugAsync(string title, CancellationToken ct)
+    /// <summary>One query for taken slugs, then the first free suffix is picked in memory.</summary>
+    async Task<string> UniqueSlugAsync(string title, CancellationToken ct)
     {
         var baseSlug = SlugHelper.Slugify(title, "manga");
         if (baseSlug.Length > 300) baseSlug = baseSlug[..300];
@@ -255,8 +257,8 @@ public class MangaController(AppDbContext db, IFileStorage storage) : Controller
 
         if (!taken.Contains(baseSlug)) return baseSlug;
 
-        var suffix = 2;
-        while (taken.Contains($"{baseSlug}-{suffix}")) suffix++;
-        return $"{baseSlug}-{suffix}";
+        var n = 2;
+        while (taken.Contains($"{baseSlug}-{n}")) n++;
+        return $"{baseSlug}-{n}";
     }
 }

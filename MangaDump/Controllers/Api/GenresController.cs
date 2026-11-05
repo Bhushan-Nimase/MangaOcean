@@ -2,6 +2,7 @@ using MangaDump.Data;
 using MangaDump.Dtos;
 using MangaDump.Helpers;
 using MangaDump.Models;
+using MangaDump.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -10,16 +11,17 @@ namespace MangaDump.Controllers.Api;
 
 [ApiController]
 [Route("api/[controller]")]
-public class GenresController(AppDbContext db) : ControllerBase
+public class GenresController(AppDbContext db, ContentCache content) : ControllerBase
 {
-    // GET api/genres
+    // GET api/genres   (tiny table that almost never changes)
     [HttpGet]
     public async Task<ActionResult<List<GenreDto>>> GetAll(CancellationToken ct) =>
-        await db.Genres
-            .AsNoTracking()
-            .OrderBy(g => g.Name)
-            .Select(g => new GenreDto(g.Id, g.Name, g.Slug))
-            .ToListAsync(ct);
+        (await content.Get("genres", TimeSpan.FromMinutes(10), () =>
+            db.Genres
+                .AsNoTracking()
+                .OrderBy(g => g.Name)
+                .Select(g => new GenreDto(g.Id, g.Name, g.Slug))
+                .ToListAsync(ct)))!;
 
     // POST api/genres
     [Authorize(Roles = AppRoles.Admin)]
@@ -35,6 +37,7 @@ public class GenresController(AppDbContext db) : ControllerBase
         var genre = new Genre { Name = name, Slug = slug };
         db.Genres.Add(genre);
         await db.SaveChangesAsync(ct);
+        content.Clear();
 
         return Created($"/api/genres/{genre.Id}", new GenreDto(genre.Id, genre.Name, genre.Slug));
     }
@@ -44,11 +47,10 @@ public class GenresController(AppDbContext db) : ControllerBase
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
-        var genre = await db.Genres.FirstOrDefaultAsync(g => g.Id == id, ct);
-        if (genre is null) return NotFound();
+        if (await db.Genres.Where(g => g.Id == id).ExecuteDeleteAsync(ct) == 0)
+            return NotFound();
 
-        db.Genres.Remove(genre);
-        await db.SaveChangesAsync(ct);
+        content.Clear();
         return NoContent();
     }
 }

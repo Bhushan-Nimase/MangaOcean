@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { api } from '../lib/api'
+import { api } from '../lib/api.js'
 import { useAuth } from '../lib/AuthContext.jsx'
-import { FullscreenIcon, ExitFullscreenIcon, WidthIcon } from '../components/Icons.jsx'
 
-const FIT_STORAGE_KEY = 'md-reader-fit'
+const MODE_STORAGE_KEY = 'ink-reader-mode' // 'webtoon' | 'single'
+const FIT_STORAGE_KEY = 'ink-reader-fit'   // 'contained' | 'wide' | 'full'
 
-export default function Reader({ isFullscreen: propIsFullscreen }) {
+export default function Reader() {
   const { slug, number } = useParams()
   const [search] = useSearchParams()
   const { user } = useAuth()
@@ -14,10 +14,22 @@ export default function Reader({ isFullscreen: propIsFullscreen }) {
 
   const startPage = Math.max(1, Number(search.get('page')) || 1)
 
+  // Chapter state
   const [chapter, setChapter] = useState(null)
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [currentPage, setCurrentPage] = useState(startPage)
-  const [tracking, setTracking] = useState(false)
+
+  // Reading Mode: 'webtoon' vs 'single'
+  const [mode, setMode] = useState(() => {
+    try {
+      return localStorage.getItem(MODE_STORAGE_KEY) || 'webtoon'
+    } catch {
+      return 'webtoon'
+    }
+  })
+
+  // Fit Width in webtoon mode
   const [fit, setFit] = useState(() => {
     try {
       return localStorage.getItem(FIT_STORAGE_KEY) || 'contained'
@@ -26,71 +38,175 @@ export default function Reader({ isFullscreen: propIsFullscreen }) {
     }
   })
 
-  // Fullscreen state: sync with props or document
-  const isFullscreen = propIsFullscreen ?? Boolean(document.fullscreenElement)
+  // UI Chrome auto-hiding
+  const [showChrome, setShowChrome] = useState(true)
+  const [isFullscreen, setIsFullscreen] = useState(() => Boolean(document.fullscreenElement))
 
-  const loadedBefore = useRef(0)
-  const jumped = useRef(false)
+  // Refs for progress and scroll restoration
   const trackingRef = useRef(false)
-  const pending = useRef(null)
+  const pendingProgress = useRef(null)
+  const webtoonContainerRef = useRef(null)
+  const scrollSaveTimeout = useRef(null)
 
-  const startTracking = useCallback(() => {
-    trackingRef.current = true
-    setTracking(true)
+  // Listen for native fullscreen changes
+  useEffect(() => {
+    const handleFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement))
+    document.addEventListener('fullscreenchange', handleFsChange)
+    return () => document.removeEventListener('fullscreenchange', handleFsChange)
   }, [])
 
-  // ---- load chapter ----
+  // Toggle Mode choice
+  const toggleMode = useCallback(() => {
+    setMode((prev) => {
+      const next = prev === 'webtoon' ? 'single' : 'webtoon'
+      try {
+        localStorage.setItem(MODE_STORAGE_KEY, next)
+      } catch {}
+      return next
+    })
+  }, [])
+
+  // Cycle Fit Width
+  const cycleFit = useCallback(() => {
+    const fits = ['contained', 'wide', 'full']
+    setFit((prev) => {
+      const next = fits[(fits.indexOf(prev) + 1) % fits.length]
+      try {
+        localStorage.setItem(FIT_STORAGE_KEY, next)
+      } catch {}
+      return next
+    })
+  }, [])
+
+  // Fullscreen API toggle
+  const toggleFullscreen = useCallback(() => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {})
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {})
+    }
+  }, [])
+
+  // Load Chapter Data & Restore Scroll
   useEffect(() => {
-    let cancelled = false
-    setChapter(null)
+    let active = true
+    setLoading(true)
     setError('')
+    setChapter(null)
     setCurrentPage(startPage)
-    setTracking(false)
     trackingRef.current = false
-    jumped.current = false
-    loadedBefore.current = 0
-    window.scrollTo(0, 0)
 
     api.chapters
       .read(slug, number)
-      .then((c) => !cancelled && setChapter(c))
-      .catch((e) => !cancelled && setError(e.status === 404 ? 'Chapter not found.' : e.message))
-    return () => {
-      cancelled = true
-    }
-  }, [slug, number])
+      .then((data) => {
+        if (!active) return
+        setChapter(data)
+        setLoading(false)
 
-  // ---- jump to saved page ----
-  const jumpToStart = useCallback(() => {
-    if (jumped.current) return
-    jumped.current = true
-    document.getElementById(`page-${startPage}`)?.scrollIntoView({ block: 'start' })
-    setTimeout(startTracking, 150)
-  }, [startPage, startTracking])
+        // Restore saved scroll position per chapter if in webtoon mode
+        setTimeout(() => {
+          trackingRef.current = true
+          try {
+            const savedScroll = sessionStorage.getItem(`ink-scroll-${data.id}`)
+            if (savedScroll && webtoonContainerRef.current) {
+              webtoonContainerRef.current.scrollTop = Number(savedScroll)
+            }
+          } catch {}
+        }, 150)
+      })
+      .catch((err) => {
+        if (!active) return
+        setError(err.status === 404 ? 'Chapter not found in archive.' : err.message)
+        setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [slug, number, startPage])
+
+  const pages = chapter?.pages || []
+  const totalPages = pages.length
+
+  // Preload Next 2 Images
+  useEffect(() => {
+    if (!pages || pages.length === 0) return
+    const nextIndices = [currentPage, currentPage + 1]
+    nextIndices.forEach((idx) => {
+      if (idx < pages.length && pages[idx]?.imageUrl) {
+        const img = new Image()
+        img.src = pages[idx].imageUrl
+      }
+    })
+  }, [currentPage, pages])
+
+  // Save Reading Progress
+  const flushProgress = useCallback(() => {
+    const p = pendingProgress.current
+    if (!p) return
+    pendingProgress.current = null
+    api.library.progress(p.mangaId, p.number, p.page).catch(() => {})
+  }, [])
 
   useEffect(() => {
-    if (!chapter) return
-    const totalPages = chapter.pages?.length || 0
-    if (startPage <= 1 || totalPages === 0) {
-      startTracking()
-      return
+    if (!user || !chapter || !trackingRef.current) return
+    pendingProgress.current = {
+      mangaId: chapter.mangaId,
+      number: chapter.number,
+      page: currentPage,
     }
-    const t = setTimeout(jumpToStart, 5000)
-    return () => clearTimeout(t)
-  }, [chapter, startPage, jumpToStart, startTracking])
+    const timer = setTimeout(flushProgress, 2000)
+    return () => clearTimeout(timer)
+  }, [user, chapter, currentPage, flushProgress])
 
-  const onImageLoadOrError = (pageNumber) => {
-    if (startPage <= 1 || pageNumber > startPage) return
-    loadedBefore.current += 1
-    const totalPages = chapter?.pages?.length || 0
-    if (loadedBefore.current >= Math.min(startPage, totalPages)) {
-      jumpToStart()
-    }
+  // Save scroll position per chapter (debounced)
+  const handleScroll = (e) => {
+    if (mode !== 'webtoon' || !chapter) return
+    const top = e.currentTarget.scrollTop
+    clearTimeout(scrollSaveTimeout.current)
+    scrollSaveTimeout.current = setTimeout(() => {
+      try {
+        sessionStorage.setItem(`ink-scroll-${chapter.id}`, String(top))
+      } catch {}
+    }, 200)
   }
 
-  // ---- track visible page ----
+  // Navigation between chapters
+  const goToChapter = useCallback(
+    (num) => {
+      if (num == null) return
+      navigate(`/series/${encodeURIComponent(slug)}/chapter/${num}`)
+    },
+    [navigate, slug],
+  )
+
+  // Single-Page Next / Prev
+  const nextPage = useCallback(() => {
+    if (mode === 'single') {
+      if (currentPage < totalPages) {
+        setCurrentPage((p) => p + 1)
+      } else if (chapter?.nextNumber != null) {
+        goToChapter(chapter.nextNumber)
+      }
+    }
+  }, [mode, currentPage, totalPages, chapter, goToChapter])
+
+  const prevPage = useCallback(() => {
+    if (mode === 'single') {
+      if (currentPage > 1) {
+        setCurrentPage((p) => p - 1)
+      } else if (chapter?.previousNumber != null) {
+        goToChapter(chapter.previousNumber)
+      }
+    }
+  }, [mode, currentPage, chapter, goToChapter])
+
+  // Webtoon visible page tracking via IntersectionObserver
   useEffect(() => {
-    if (!chapter || !chapter.pages || chapter.pages.length === 0) return
+    if (mode !== 'webtoon' || !chapter || pages.length === 0) return
+    const container = webtoonContainerRef.current
+    if (!container) return
+
     const observer = new IntersectionObserver(
       (entries) => {
         if (!trackingRef.current) return
@@ -101,259 +217,347 @@ export default function Reader({ isFullscreen: propIsFullscreen }) {
           }
         }
       },
-      { rootMargin: '-45% 0px -45% 0px' },
+      {
+        root: container,
+        rootMargin: '-40% 0px -40% 0px',
+      },
     )
-    document.querySelectorAll('[data-page]').forEach((el) => observer.observe(el))
+
+    container.querySelectorAll('[data-page]').forEach((el) => observer.observe(el))
     return () => observer.disconnect()
-  }, [chapter])
+  }, [mode, chapter, pages])
 
-  // ---- save reading position ----
-  const flush = useCallback(() => {
-    const p = pending.current
-    if (!p) return
-    pending.current = null
-    api.library.progress(p.mangaId, p.number, p.page).catch(() => {})
-  }, [])
-
+  // Keyboard navigation
   useEffect(() => {
-    if (!user || !chapter || !tracking) return
-    pending.current = { mangaId: chapter.mangaId, number: chapter.number, page: currentPage }
-    const t = setTimeout(flush, 1200)
-    return () => clearTimeout(t)
-  }, [user, chapter, tracking, currentPage, flush])
-
-  useEffect(() => flush, [chapter?.id, flush])
-
-  const go = useCallback((n) => navigate(`/manga/${slug}/chapter/${n}`), [navigate, slug])
-
-  // ---- Fullscreen toggle ----
-  const toggleFullscreen = useCallback(() => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {})
-    } else if (document.exitFullscreen) {
-      document.exitFullscreen().catch(() => {})
-    }
-  }, [])
-
-  // ---- Fit toggle ----
-  const cycleFit = useCallback(() => {
-    const modes = ['contained', 'wide', 'full']
-    setFit((prev) => {
-      const next = modes[(modes.indexOf(prev) + 1) % modes.length]
-      try {
-        localStorage.setItem(FIT_STORAGE_KEY, next)
-      } catch {}
-      return next
-    })
-  }, [])
-
-  // ---- Keyboard shortcuts ----
-  useEffect(() => {
-    const handleKeyDown = (e) => {
+    const onKeyDown = (e) => {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return
-      if (e.key === 'f' || e.key === 'F') {
+
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+        if (mode === 'single') {
+          e.preventDefault()
+          nextPage()
+        }
+      } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+        if (mode === 'single') {
+          e.preventDefault()
+          prevPage()
+        }
+      } else if (e.key === 'f' || e.key === 'F') {
         e.preventDefault()
         toggleFullscreen()
-      } else if (e.key === 'w' || e.key === 'W') {
+      } else if (e.key === 'm' || e.key === 'M') {
         e.preventDefault()
-        cycleFit()
-      } else if (e.key === 'ArrowLeft' || e.key === '[') {
-        if (chapter?.previousNumber != null) {
-          e.preventDefault()
-          go(chapter.previousNumber)
-        }
-      } else if (e.key === 'ArrowRight' || e.key === ']') {
-        if (chapter?.nextNumber != null) {
-          e.preventDefault()
-          go(chapter.nextNumber)
-        }
+        toggleMode()
+      } else if (e.key === 'h' || e.key === 'H' || e.key === ' ') {
+        e.preventDefault()
+        setShowChrome((v) => !v)
+      } else if (e.key === 'Escape') {
+        setShowChrome(true)
       }
     }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [chapter, go, toggleFullscreen, cycleFit])
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [mode, nextPage, prevPage, toggleFullscreen, toggleMode])
 
-  if (error) {
+  // Single-Page 3-Way Tap Zone Click
+  const handleSinglePageClick = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    const ratio = (e.clientX - rect.left) / rect.width
+    // Left 30%: Previous
+    if (ratio < 0.3) {
+      prevPage()
+    }
+    // Right 30%: Next
+    else if (ratio > 0.7) {
+      nextPage()
+    }
+    // Center 40%: Toggle UI chrome
+    else {
+      setShowChrome((prev) => !prev)
+    }
+  }
+
+  // Page slider scrub handler
+  const handleSliderChange = (e) => {
+    const pageNum = Number(e.target.value)
+    setCurrentPage(pageNum)
+    if (mode === 'webtoon') {
+      const el = document.getElementById(`page-${pageNum}`)
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }
+
+  const fitWidthClasses = {
+    contained: 'max-w-3xl lg:max-w-4xl',
+    wide: 'max-w-5xl xl:max-w-6xl',
+    full: 'max-w-none w-full px-0',
+  }[fit] || 'max-w-3xl lg:max-w-4xl'
+
+  if (loading) {
     return (
-      <div className="mx-auto max-w-xl py-20 text-center">
-        <p className="notice-err mb-4">{error}</p>
-        <Link to={`/manga/${slug}`} className="btn">
-          Back to manga
-        </Link>
+      <div className="fixed inset-0 z-50 h-[100dvh] w-screen bg-[#0E0F13] flex items-center justify-center p-4">
+        <div className="p-6 bg-[#171921] border-2 border-black shadow-[4px_4px_0_#000] text-center max-w-sm w-full">
+          <div className="w-8 h-8 mx-auto mb-3 bg-[#E8452C] text-[#F2EDE4] font-heading font-black text-sm flex items-center justify-center border-2 border-black animate-spin">
+            印
+          </div>
+          <p className="font-heading font-bold text-xs uppercase text-[#F2EDE4]">
+            MOUNTING CHAPTER PLATES...
+          </p>
+        </div>
       </div>
     )
   }
 
-  if (!chapter) {
-    return <p className="py-24 text-center text-mute">Loading chapter…</p>
+  if (error || !chapter) {
+    return (
+      <div className="fixed inset-0 z-50 h-[100dvh] w-screen bg-[#0E0F13] flex items-center justify-center p-4">
+        <div className="p-6 bg-[#171921] border-2 border-[#E8452C] shadow-[4px_4px_0_#000] text-center max-w-sm w-full">
+          <h2 className="font-heading font-bold text-base uppercase text-[#E8452C] mb-2">
+            PRESS ERROR
+          </h2>
+          <p className="font-sans text-xs text-[#8A8F9C] mb-4">{error}</p>
+          <Link to={`/series/${encodeURIComponent(slug)}`} className="btn-ink-primary">
+            RETURN TO DOSSIER
+          </Link>
+        </div>
+      </div>
+    )
   }
 
-  const pages = chapter.pages || []
-  const total = pages.length
-
-  const fitClasses = {
-    contained: 'max-w-3xl lg:max-w-4xl px-3 sm:px-4',
-    wide: 'max-w-5xl 2xl:max-w-6xl px-2 sm:px-4',
-    full: 'w-full max-w-none px-0',
-  }[fit] || 'max-w-3xl lg:max-w-4xl px-3 sm:px-4'
-
-  const fitLabel = {
-    contained: 'Contained',
-    wide: 'Wide',
-    full: 'Full width',
-  }[fit] || 'Fit'
-
-  const controls = (
-    <div className="flex flex-wrap items-center justify-between gap-2 py-3">
-      <div className="flex items-center gap-2">
-        <button
-          className="btn-quiet !px-3 !py-1.5 text-xs sm:text-sm"
-          disabled={chapter.previousNumber == null}
-          onClick={() => chapter.previousNumber != null && go(chapter.previousNumber)}
-          title="Previous chapter (Arrow Left)"
-        >
-          ← Prev
-        </button>
-        <Link to={`/manga/${slug}`} className="min-w-0 max-w-44 sm:max-w-xs md:max-w-md truncate text-xs sm:text-sm text-mute hover:text-ink">
-          <span className="font-semibold text-ink">{chapter.mangaTitle}</span> · Ch. {chapter.number}
-          {chapter.title ? ` — ${chapter.title}` : ''}
-        </Link>
-      </div>
-
-      <div className="flex items-center gap-1.5 sm:gap-2">
-        {/* Width mode button */}
-        <button
-          onClick={cycleFit}
-          className="btn-quiet !px-2.5 !py-1.5 text-xs"
-          title={`Reader width: ${fitLabel} (Press W)`}
-          aria-label={`Reader width: ${fitLabel}`}
-        >
-          <WidthIcon width={14} height={14} />
-          <span className="hidden sm:inline">{fitLabel}</span>
-        </button>
-
-        {/* Fullscreen toggle button */}
-        <button
-          onClick={toggleFullscreen}
-          className="btn-quiet !px-2.5 !py-1.5 text-xs"
-          title={isFullscreen ? 'Exit full screen (F)' : 'Full screen (F)'}
-          aria-label={isFullscreen ? 'Exit full screen' : 'Full screen'}
-        >
-          {isFullscreen ? <ExitFullscreenIcon width={14} height={14} /> : <FullscreenIcon width={14} height={14} />}
-          <span className="hidden sm:inline">{isFullscreen ? 'Exit' : 'Full screen'}</span>
-        </button>
-
-        <button
-          className="btn-quiet !px-3 !py-1.5 text-xs sm:text-sm"
-          disabled={chapter.nextNumber == null}
-          onClick={() => chapter.nextNumber != null && go(chapter.nextNumber)}
-          title="Next chapter (Arrow Right)"
-        >
-          Next →
-        </button>
-      </div>
-    </div>
-  )
+  const currentSinglePage = pages[currentPage - 1] || pages[0]
 
   return (
-    <div className="relative min-h-screen w-full bg-paper">
-      {/* Top sticky controls bar */}
-      <header className="sticky top-0 z-30 w-full border-b border-line bg-paper/95 backdrop-blur">
-        <div className="mx-auto w-full max-w-7xl px-3 sm:px-6">
-          {controls}
-        </div>
-      </header>
+    <div className="fixed inset-0 z-50 h-[100dvh] max-h-[100dvh] w-screen overflow-hidden bg-[#0E0F13] text-[#F2EDE4] select-none flex flex-col">
+      {/* ====================================================================
+          1. AUTO-HIDING TOP CONTROL BAR
+          ==================================================================== */}
+      {showChrome && (
+        <header
+          role="toolbar"
+          className="absolute top-0 inset-x-0 z-40 bg-[#0E0F13]/95 border-b-2 border-black pt-safe px-3 sm:px-6 backdrop-blur-md"
+        >
+          <div className="flex items-center justify-between h-14 max-w-7xl mx-auto gap-2">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <Link
+                to={`/series/${encodeURIComponent(slug)}`}
+                className="px-2.5 py-1.5 bg-[#171921] hover:bg-[#E8452C] text-[#F2EDE4] font-heading font-bold text-xs uppercase border-2 border-black shadow-[2px_2px_0_#000] touch-target"
+              >
+                ← BACK
+              </Link>
+              <div className="flex flex-col min-w-0">
+                <span className="font-heading font-bold text-xs sm:text-sm text-[#F2EDE4] truncate max-w-[140px] sm:max-w-xs">
+                  {chapter.mangaTitle}
+                </span>
+                <span className="font-mono text-[10px] text-[#8A8F9C]">
+                  CH. {chapter.number} {chapter.title ? `— ${chapter.title}` : ''}
+                </span>
+              </div>
+            </div>
 
-      {/* Manga Pages Container */}
-      <div className={`mx-auto w-full transition-all duration-200 ${fitClasses}`}>
-        {total === 0 ? (
-          <div className="py-24 text-center">
-            <p className="text-mute">This chapter has no pages yet.</p>
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              {/* Reading Mode Switcher */}
+              <button
+                type="button"
+                onClick={toggleMode}
+                className="px-2.5 py-1.5 bg-[#171921] hover:bg-[#1E2230] text-[#F2EDE4] font-mono text-xs font-bold uppercase border-2 border-black shadow-[2px_2px_0_#000] touch-target"
+                title="Toggle Reading Mode (M)"
+              >
+                {mode === 'webtoon' ? '📜 STRIP' : '📄 SINGLE'}
+              </button>
+
+              {/* View Width (Webtoon mode only) */}
+              {mode === 'webtoon' && (
+                <button
+                  type="button"
+                  onClick={cycleFit}
+                  className="hidden sm:flex px-2.5 py-1.5 bg-[#171921] text-[#8A8F9C] font-mono text-xs border-2 border-black touch-target"
+                  title="Cycle view width"
+                >
+                  {fit.toUpperCase()}
+                </button>
+              )}
+
+              {/* Fullscreen API Toggle */}
+              <button
+                type="button"
+                onClick={toggleFullscreen}
+                className="hidden sm:flex px-2.5 py-1.5 bg-[#171921] text-[#8A8F9C] font-mono text-xs border-2 border-black touch-target"
+                title="Toggle Fullscreen (F)"
+              >
+                {isFullscreen ? 'EXIT 🗗' : 'FULL 🗖'}
+              </button>
+
+              {/* Next Chapter Navigation Button */}
+              <button
+                type="button"
+                disabled={chapter.nextNumber == null}
+                onClick={() => goToChapter(chapter.nextNumber)}
+                className="px-3 py-1.5 bg-[#E8452C] disabled:bg-[#171921] text-[#F2EDE4] font-heading font-bold text-xs uppercase border-2 border-black shadow-[2px_2px_0_#000] touch-target disabled:opacity-40"
+              >
+                NEXT →
+              </button>
+            </div>
           </div>
-        ) : (
-          <div className="my-2 flex flex-col items-center bg-sunk shadow-sm sm:my-4">
+        </header>
+      )}
+
+      {/* ====================================================================
+          2. DUAL READING MODES
+          ==================================================================== */}
+
+      {/* MODE A: VERTICAL WEBTOON MODE */}
+      {mode === 'webtoon' ? (
+        <div
+          ref={webtoonContainerRef}
+          onScroll={handleScroll}
+          onClick={(e) => {
+            if (e.target.tagName === 'IMG' || e.target === e.currentTarget) {
+              setShowChrome((v) => !v)
+            }
+          }}
+          className="flex-1 w-full h-full overflow-y-auto overflow-x-hidden min-h-0 overscroll-contain -webkit-overflow-scrolling-touch pt-safe pb-safe"
+        >
+          <div className={`mx-auto w-full transition-all duration-150 ${fitWidthClasses} py-14 px-1 sm:px-4`}>
             {pages.map((p) => (
-              <img
+              <div
                 key={p.id}
                 id={`page-${p.pageNumber}`}
                 data-page={p.pageNumber}
-                src={p.imageUrl}
-                alt={`Page ${p.pageNumber}`}
-                loading={p.pageNumber <= startPage + 1 ? 'eager' : 'lazy'}
-                onLoad={() => onImageLoadOrError(p.pageNumber)}
-                onError={() => onImageLoadOrError(p.pageNumber)}
-                className="w-full h-auto object-contain select-none"
-              />
+                className="relative w-full bg-[#0E0F13] flex justify-center mb-1"
+              >
+                <img
+                  src={p.imageUrl}
+                  alt={`Page ${p.pageNumber}`}
+                  loading={p.pageNumber <= startPage + 2 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  className="w-full h-auto object-contain select-none max-h-[100dvh]"
+                />
+              </div>
             ))}
+
+            {/* End of Chapter Section */}
+            <div className="py-12 px-4 text-center max-w-lg mx-auto">
+              <div className="p-6 bg-[#171921] border-2 border-black shadow-[4px_4px_0_#000]">
+                <span className="font-mono text-xs text-[#3FB27F] font-bold uppercase tracking-wider">
+                  ✓ CHAPTER {chapter.number} COMPLETED
+                </span>
+                <h3 className="font-heading font-black text-xl text-[#F2EDE4] mt-2 mb-4">
+                  READY FOR THE NEXT CHAPTER?
+                </h3>
+                {chapter.nextNumber != null ? (
+                  <button
+                    type="button"
+                    onClick={() => goToChapter(chapter.nextNumber)}
+                    className="w-full py-3 bg-[#E8452C] hover:bg-[#f1523a] text-[#F2EDE4] font-heading font-bold text-sm uppercase tracking-wider border-2 border-black shadow-[3px_3px_0_#000] min-h-[44px]"
+                  >
+                    READ CHAPTER {chapter.nextNumber} →
+                  </button>
+                ) : (
+                  <p className="font-mono text-xs text-[#8A8F9C]">
+                    You have caught up with the latest serialized chapter!
+                  </p>
+                )}
+                <div className="mt-4 pt-4 border-t border-[#1E2230] flex justify-between">
+                  <button
+                    type="button"
+                    disabled={chapter.previousNumber == null}
+                    onClick={() => goToChapter(chapter.previousNumber)}
+                    className="font-mono text-xs text-[#8A8F9C] hover:text-[#F2EDE4] disabled:opacity-30 touch-target"
+                  >
+                    ← PREV CH.
+                  </button>
+                  <Link
+                    to={`/series/${encodeURIComponent(slug)}`}
+                    className="font-mono text-xs text-[#E8452C] hover:underline touch-target flex items-center"
+                  >
+                    DOSSIER
+                  </Link>
+                </div>
+              </div>
+            </div>
           </div>
-        )}
-
-        {/* Chapter footer */}
-        <div className="mx-auto mb-20 mt-8 max-w-2xl px-4 text-center">
-          {chapter.nextNumber != null && (
-            <button className="btn mb-4 w-full py-3 text-base" onClick={() => go(chapter.nextNumber)}>
-              Next chapter · Ch. {chapter.nextNumber} →
-            </button>
-          )}
-
-          <div className="flex items-center justify-between border-t border-line pt-4">
-            <button
-              className="btn-quiet text-xs sm:text-sm"
-              disabled={chapter.previousNumber == null}
-              onClick={() => chapter.previousNumber != null && go(chapter.previousNumber)}
-            >
-              ← Prev chapter
-            </button>
-            <Link to={`/manga/${slug}`} className="text-xs sm:text-sm text-accent hover:underline">
-              Back to manga overview
-            </Link>
-            <button
-              className="btn-quiet text-xs sm:text-sm"
-              disabled={chapter.nextNumber == null}
-              onClick={() => chapter.nextNumber != null && go(chapter.nextNumber)}
-            >
-              Next chapter →
-            </button>
-          </div>
-
-          {!user && (
-            <p className="mt-6 text-xs text-mute">
-              <Link to="/login" state={{ from: `/manga/${slug}/chapter/${number}` }} className="text-accent hover:underline">
-                Log in
-              </Link>{' '}
-              to save your place and sync progress across devices.
-            </p>
-          )}
         </div>
-      </div>
+      ) : (
+        /* MODE B: SINGLE-PAGE MODE WITH 3-WAY TAP ZONES */
+        <div
+          onClick={handleSinglePageClick}
+          className="relative flex-1 w-full h-full flex items-center justify-center overflow-hidden cursor-pointer"
+        >
+          {currentSinglePage && (
+            <img
+              key={currentSinglePage.id}
+              src={currentSinglePage.imageUrl}
+              alt={`Page ${currentPage}`}
+              decoding="async"
+              className="max-h-[100dvh] max-w-full object-contain select-none pointer-events-none"
+            />
+          )}
 
-      {/* Floating Bottom HUD: Page counter, Fullscreen, Jump to Top */}
-      {total > 0 && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex items-center justify-center px-4">
-          <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-line bg-card/95 px-3 py-1.5 text-xs font-medium shadow-lg backdrop-blur">
-            <span className="text-ink">
-              Page {currentPage} <span className="text-mute">/ {total}</span>
-            </span>
+          {/* Transparent Tap Zones */}
+          <div
+            className="absolute left-0 top-0 bottom-0 w-[30%] z-20 cursor-w-resize"
+            title="Tap Left: Previous Page (A / ←)"
+          />
+          <div
+            className="absolute left-[30%] top-0 bottom-0 w-[40%] z-20 cursor-default"
+            title="Tap Center: Show/Hide Controls (Space / H)"
+          />
+          <div
+            className="absolute right-0 top-0 bottom-0 w-[30%] z-20 cursor-e-resize"
+            title="Tap Right: Next Page (D / →)"
+          />
+        </div>
+      )}
 
-            <span className="h-3 w-px bg-line" aria-hidden="true" />
+      {/* ====================================================================
+          3. AUTO-HIDING FLOATING BOTTOM HUD WITH PAGE SLIDER
+          ==================================================================== */}
+      {showChrome && totalPages > 0 && (
+        <div
+          role="navigation"
+          aria-label="Reader Pagination HUD"
+          className="absolute bottom-4 inset-x-0 z-40 flex flex-col items-center justify-center px-4 pb-safe pointer-events-none transition-all duration-150"
+        >
+          <div className="pointer-events-auto flex flex-col sm:flex-row items-center gap-3 px-4 py-2.5 bg-[#171921] border-2 border-black shadow-[4px_4px_0_#000] font-mono text-xs max-w-md w-full">
+            {/* Page Nav controls in single mode */}
+            <div className="flex items-center justify-between w-full sm:w-auto gap-2">
+              <button
+                type="button"
+                onClick={prevPage}
+                disabled={currentPage <= 1 && chapter.previousNumber == null}
+                className="px-2 py-1 bg-[#0E0F13] hover:bg-[#E8452C] text-[#F2EDE4] font-bold border border-black disabled:opacity-40 touch-target"
+                title="Previous page"
+              >
+                ◀
+              </button>
 
-            <button
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="text-mute hover:text-ink transition"
-              title="Jump to top"
-            >
-              Top ↑
-            </button>
+              <span className="font-bold text-[#F2EDE4] shrink-0">
+                PAGE <span className="text-[#E8452C]">{currentPage}</span> / {totalPages}
+              </span>
 
-            <span className="h-3 w-px bg-line" aria-hidden="true" />
+              <button
+                type="button"
+                onClick={nextPage}
+                disabled={currentPage >= totalPages && chapter.nextNumber == null}
+                className="px-2 py-1 bg-[#0E0F13] hover:bg-[#E8452C] text-[#F2EDE4] font-bold border border-black disabled:opacity-40 touch-target"
+                title="Next page"
+              >
+                ▶
+              </button>
+            </div>
 
-            <button
-              onClick={toggleFullscreen}
-              className="text-mute hover:text-ink transition flex items-center"
-              title={isFullscreen ? 'Exit full screen' : 'Full screen'}
-            >
-              {isFullscreen ? <ExitFullscreenIcon width={13} height={13} /> : <FullscreenIcon width={13} height={13} />}
-            </button>
+            {/* Page Slider Scrubber */}
+            <div className="flex items-center gap-2 w-full flex-1">
+              <input
+                type="range"
+                min="1"
+                max={totalPages}
+                value={currentPage}
+                onChange={handleSliderChange}
+                aria-label="Page slider scrubber"
+                className="w-full accent-[#E8452C] cursor-pointer bg-[#0E0F13] h-2 rounded-none border border-black"
+              />
+            </div>
           </div>
         </div>
       )}

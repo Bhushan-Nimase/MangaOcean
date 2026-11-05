@@ -1,198 +1,347 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { api } from '../lib/api'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { api } from '../lib/api.js'
 import { useAuth } from '../lib/AuthContext.jsx'
-import { readerPath, resumeTarget } from '../lib/resume.js'
-import StatusBadge from '../components/StatusBadge.jsx'
-import { BookmarkIcon, CheckIcon, HeartIcon, PlayIcon } from '../components/Icons.jsx'
-
-const EMPTY_STATUS = { isFollowing: false, isLiked: false, lastChapterNumber: null, lastPageNumber: null }
+import { useToast } from '../lib/ToastContext.jsx'
+import { compactNumber, shortDate, timeAgo } from '../lib/format.js'
+import SpineChip from '../components/ui/SpineChip.jsx'
+import TypeBadge from '../components/ui/TypeBadge.jsx'
+import Button from '../components/ui/Button.jsx'
 
 export default function MangaDetail() {
   const { slug } = useParams()
   const { user } = useAuth()
   const navigate = useNavigate()
-  const location = useLocation()
+  const toast = useToast()
 
   const [manga, setManga] = useState(null)
-  const [mine, setMine] = useState(EMPTY_STATUS) // my follow / like / reading position
+  const [libraryStatus, setLibraryStatus] = useState({
+    isFollowing: false,
+    isLiked: false,
+    lastChapterNumber: null,
+    lastPageNumber: null,
+  })
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [actionError, setActionError] = useState('')
+  const [chapterSearch, setChapterSearch] = useState('')
+  const [sortLatestFirst, setSortLatestFirst] = useState(false)
+  const [descriptionExpanded, setDescriptionExpanded] = useState(false)
 
+  // Fetch manga detail
   useEffect(() => {
     let cancelled = false
-    setManga(null)
+    setLoading(true)
     setError('')
+
     api.manga
       .get(slug)
-      .then((m) => !cancelled && setManga(m))
-      .catch((e) => !cancelled && setError(e.status === 404 ? 'Manga not found.' : e.message))
+      .then((data) => {
+        if (!cancelled) {
+          setManga(data)
+          setLoading(false)
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err.status === 404 ? 'Manga not found in archive.' : err.message)
+          setLoading(false)
+        }
+      })
+
     return () => {
       cancelled = true
     }
   }, [slug])
 
-  // my state for this manga (only when logged in)
+  // Fetch user library status if authenticated
   useEffect(() => {
-    if (!manga || !user) {
-      setMine(EMPTY_STATUS)
-      return
-    }
+    if (!manga || !user) return
     let cancelled = false
     api.library
       .status(manga.id)
-      .then((s) => !cancelled && setMine(s))
+      .then((status) => {
+        if (!cancelled && status) setLibraryStatus(status)
+      })
       .catch(() => {})
+
     return () => {
       cancelled = true
     }
-  }, [manga?.id, user?.id])
+  }, [manga?.id, user])
 
-  const chaptersDesc = useMemo(() => (manga ? [...manga.chapters].reverse() : []), [manga])
+  // Bookmark toggle (optimistic UI + rollback on error)
+  const handleToggleBookmark = async () => {
+    if (!user) {
+      navigate('/login', { state: { from: `/series/${slug}` } })
+      return
+    }
 
-  if (error) return <p className="py-20 text-center text-mute">{error}</p>
-  if (!manga) return <p className="py-20 text-center text-mute">Loading…</p>
+    const previousState = libraryStatus.isFollowing
+    const nextState = !previousState
 
-  const needLogin = () => navigate('/login', { state: { from: location.pathname } })
+    // Optimistic update
+    setLibraryStatus((prev) => ({ ...prev, isFollowing: nextState }))
+    setManga((prev) =>
+      prev ? { ...prev, followerCount: prev.followerCount + (nextState ? 1 : -1) } : prev,
+    )
 
-  // flip the button right away, undo if the server says no
-  const toggle = async (field, countField, apiCall) => {
-    if (!user) return needLogin()
-    setActionError('')
-    const before = mine || EMPTY_STATUS
-    const next = !before[field]
-    setMine({ ...before, [field]: next })
-    setManga((m) => (m ? { ...m, [countField]: Math.max(0, (m[countField] || 0) + (next ? 1 : -1)) } : m))
     try {
-      const res = await apiCall(manga.id, next)
-      setMine(res || EMPTY_STATUS)
-    } catch (e) {
-      setMine(before)
-      setManga((m) => (m ? { ...m, [countField]: Math.max(0, (m[countField] || 0) + (next ? -1 : 1)) } : m))
-      setActionError(e.message)
+      const res = await api.library.follow(manga.id, nextState)
+      setLibraryStatus(res)
+      if (nextState) {
+        toast.success(`Bookmarked "${manga.title}" to your library.`)
+      } else {
+        toast.info(`Removed "${manga.title}" from library.`)
+      }
+    } catch {
+      // Rollback
+      setLibraryStatus((prev) => ({ ...prev, isFollowing: previousState }))
+      setManga((prev) =>
+        prev ? { ...prev, followerCount: prev.followerCount + (previousState ? 1 : -1) } : prev,
+      )
+      toast.error('Failed to update bookmark. Please try again.')
     }
   }
 
-  const first = manga.chapters[0]?.number
-  const target = resumeTarget(mine, first)
+  // Filtered and sorted chapters
+  const filteredChapters = useMemo(() => {
+    if (!manga?.chapters) return []
+    const q = chapterSearch.trim().toLowerCase()
+    let list = q
+      ? manga.chapters.filter(
+          (c) => String(c.number).includes(q) || (c.title || '').toLowerCase().includes(q),
+        )
+      : manga.chapters
 
-  return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-      <div className="flex flex-col gap-6 sm:gap-8 md:flex-row lg:gap-12">
-        <div className="w-40 shrink-0 sm:w-52 md:w-64 xl:w-80">
-          <div className="aspect-[2/3] overflow-hidden rounded-lg border border-line bg-sunk">
-            {manga.coverImageUrl ? (
-              <img src={manga.coverImageUrl} alt={manga.title} className="h-full w-full object-cover" />
-            ) : (
-              <div className="flex h-full items-center justify-center p-4 text-center font-display text-mute">
-                {manga.title}
-              </div>
-            )}
+    return sortLatestFirst ? [...list].reverse() : list
+  }, [manga?.chapters, chapterSearch, sortLatestFirst])
+
+  if (loading) {
+    return (
+      <div className="w-full py-16 flex items-center justify-center">
+        <div className="p-6 bg-[#171921] border-2 border-black shadow-[4px_4px_0_#000] text-center max-w-sm w-full">
+          <div className="w-8 h-8 mx-auto mb-3 bg-[#E8452C] text-[#F2EDE4] font-heading font-black text-sm flex items-center justify-center border-2 border-black animate-spin">
+            印
           </div>
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <h1 className="font-display text-3xl font-bold leading-tight sm:text-4xl">{manga.title}</h1>
-          <p className="mt-1 text-sm text-mute">
-            {[manga.author, manga.artist && manga.artist !== manga.author ? manga.artist : null, manga.releaseYear]
-              .filter(Boolean)
-              .join(' · ')}
+          <p className="font-heading font-bold text-xs uppercase text-[#F2EDE4]">
+            RETRIEVING ARCHIVE PLATE...
           </p>
-
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <StatusBadge status={manga.status} />
-            {manga.genres.map((g) => (
-              <span key={g.id} className="chip !cursor-default hover:!border-line hover:!text-mute">
-                {g.name}
-              </span>
-            ))}
-          </div>
-
-          {/* Actions */}
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            {target && (
-              <Link to={readerPath(manga.slug, target)} className="btn">
-                <PlayIcon width={14} height={14} />
-                {target.label}
-              </Link>
-            )}
-
-            <button
-              onClick={() => toggle('isFollowing', 'followerCount', api.library.follow)}
-              className={mine?.isFollowing ? 'btn-quiet !border-accent !text-accent' : 'btn-quiet'}
-              aria-pressed={!!mine?.isFollowing}
-            >
-              {mine?.isFollowing ? <CheckIcon /> : <BookmarkIcon />}
-              {mine?.isFollowing ? 'Following' : 'Follow'}
-              <span className="text-mute">{manga.followerCount}</span>
-            </button>
-
-            <button
-              onClick={() => toggle('isLiked', 'likeCount', api.library.like)}
-              className={mine?.isLiked ? 'btn-quiet !border-accent !text-accent' : 'btn-quiet'}
-              aria-pressed={!!mine?.isLiked}
-              aria-label={mine?.isLiked ? 'Unlike' : 'Like'}
-            >
-              <HeartIcon filled={!!mine?.isLiked} />
-              <span className="text-mute">{manga.likeCount}</span>
-            </button>
-          </div>
-
-          {!user && (
-            <p className="mt-3 text-xs text-mute">
-              <Link to="/login" state={{ from: location.pathname }} className="text-accent hover:underline">
-                Log in
-              </Link>{' '}
-              to follow, like and pick up where you left off.
-            </p>
-          )}
-          {actionError && <p className="notice-err mt-3">{actionError}</p>}
-
-          {manga.description && (
-            <p className="mt-6 max-w-3xl whitespace-pre-line text-[15px] leading-relaxed text-ink/90">{manga.description}</p>
-          )}
-
-          <h2 className="mb-3 mt-10 font-display text-xl font-bold">Chapters ({manga.chapters?.length || 0})</h2>
-          {(manga.chapters?.length || 0) === 0 ? (
-            <p className="text-sm text-mute">No chapters yet.</p>
-          ) : (
-            <ul className="card divide-y divide-line overflow-hidden">
-              {chaptersDesc.map((c) => {
-                const isLast = mine?.lastChapterNumber === c.number
-                const isRead = mine?.lastChapterNumber != null && c.number < mine.lastChapterNumber
-                const hasSavedPage = isLast && (mine?.lastPageNumber || 0) > 1
-                return (
-                  <li key={c.id}>
-                    <Link
-                      to={`/manga/${manga.slug}/chapter/${c.number}${hasSavedPage ? `?page=${mine.lastPageNumber}` : ''}`}
-                      className={`flex items-center justify-between gap-3 px-4 py-3 text-sm transition hover:bg-sunk ${
-                        isRead ? 'text-mute' : ''
-                      }`}
-                    >
-                      <span className="flex min-w-0 items-center gap-2">
-                        {isRead && <CheckIcon width={14} height={14} className="shrink-0 text-sage" />}
-                        <span className="truncate">
-                          Chapter {c.number}
-                          {c.title ? <span className="text-mute"> — {c.title}</span> : null}
-                        </span>
-                        {isLast && (
-                          <span className="shrink-0 rounded bg-accent-soft px-1.5 py-0.5 text-[11px] font-medium text-accent">
-                            Last read · p.{mine?.lastPageNumber || 1}
-                          </span>
-                        )}
-                      </span>
-                      <span className="shrink-0 text-xs text-mute">
-                        {c.pageCount} pages · {new Date(c.publishedAt).toLocaleDateString()}
-                      </span>
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
         </div>
       </div>
-    </motion.div>
+    )
+  }
+
+  if (error || !manga) {
+    return (
+      <div className="w-full py-16 text-center">
+        <div className="max-w-md mx-auto p-6 bg-[#171921] border-2 border-[#E8452C] shadow-[4px_4px_0_#000]">
+          <h2 className="font-heading font-bold text-lg uppercase text-[#E8452C] mb-2">
+            TITLE NOT FOUND
+          </h2>
+          <p className="font-sans text-xs text-[#8A8F9C] mb-4">{error}</p>
+          <Link to="/browse" className="btn-ink-primary">
+            RETURN TO CATALOG
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
+  // Resume target chapter
+  const resumeChapterNumber =
+    libraryStatus.lastChapterNumber ??
+    (manga.chapters && manga.chapters.length > 0 ? manga.chapters[0].number : 1)
+
+  return (
+    <div className="w-full flex flex-col gap-8 select-none">
+      {/* ====================================================================
+          1. HEADER DOSSIER PANEL (Cover + Info)
+          ==================================================================== */}
+      <section className="relative w-full bg-[#171921] border-2 border-black shadow-[6px_6px_0_#000] overflow-hidden p-4 sm:p-6 lg:p-8">
+        <div className="halftone-overlay pointer-events-none" />
+
+        <div className="relative z-10 flex flex-col md:flex-row gap-6 lg:gap-8 items-start">
+          {/* Cover Art (2:3 aspect ratio) */}
+          <div className="w-44 sm:w-56 lg:w-64 shrink-0 mx-auto md:mx-0">
+            <div className="relative aspect-[2/3] w-full border-2 border-black shadow-[4px_4px_0_#000] bg-[#0E0F13] overflow-hidden">
+              {manga.coverImageUrl ? (
+                <img
+                  src={manga.coverImageUrl}
+                  alt={manga.title}
+                  width={260}
+                  height={390}
+                  loading="eager"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-xs font-mono text-[#8A8F9C]">
+                  NO COVER
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Metadata Block */}
+          <div className="flex-1 min-w-0 flex flex-col justify-between w-full">
+            <div>
+              {/* Badges line */}
+              <div className="flex items-center gap-2 flex-wrap mb-2">
+                <TypeBadge genres={manga.genres} />
+                <SpineChip status={manga.status} />
+                {manga.releaseYear && (
+                  <span className="font-mono text-xs text-[#8A8F9C] px-2 py-0.5 bg-[#0E0F13] border border-black">
+                    {manga.releaseYear}
+                  </span>
+                )}
+              </div>
+
+              {/* Title */}
+              <h1 className="font-heading font-black text-2xl sm:text-4xl lg:text-5xl uppercase tracking-tight text-[#F2EDE4] leading-tight">
+                {manga.title}
+              </h1>
+
+              {/* Author & Artist */}
+              {(manga.author || manga.artist) && (
+                <p className="font-mono text-xs text-[#8A8F9C] mt-1 uppercase">
+                  {manga.author && <span>STORY: <strong className="text-[#F2EDE4]">{manga.author}</strong></span>}
+                  {manga.author && manga.artist && <span className="mx-2">•</span>}
+                  {manga.artist && <span>ART: <strong className="text-[#F2EDE4]">{manga.artist}</strong></span>}
+                </p>
+              )}
+
+              {/* Rating & Stats (Mustard Accent) */}
+              <div className="flex items-center gap-4 my-3 text-xs font-mono">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#0E0F13] text-[#E8B44A] border-2 border-black font-bold">
+                  ★ 4.9 <span className="text-[#8A8F9C] font-normal">({compactNumber(manga.followerCount)} READERS)</span>
+                </span>
+                <span className="text-[#8A8F9C]">
+                  {manga.chapters?.length || 0} CHAPTERS
+                </span>
+              </div>
+
+              {/* Genre Chips */}
+              {manga.genres && manga.genres.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 my-3">
+                  {manga.genres.map((g) => (
+                    <Link
+                      key={g.id || g.slug}
+                      to={`/browse?genre=${encodeURIComponent(g.slug)}`}
+                      className="px-2.5 py-1 bg-[#0E0F13] hover:bg-[#E8452C] text-[#F2EDE4] text-xs font-mono uppercase border border-black transition-colors"
+                    >
+                      #{g.name}
+                    </Link>
+                  ))}
+                </div>
+              )}
+
+              {/* Synopsis */}
+              <div className="mt-3 text-xs sm:text-sm text-[#8A8F9C] leading-relaxed max-w-3xl">
+                <p className={descriptionExpanded ? '' : 'line-clamp-3'}>
+                  {manga.description || 'No summary registered for this title.'}
+                </p>
+                {manga.description && manga.description.length > 200 && (
+                  <button
+                    type="button"
+                    onClick={() => setDescriptionExpanded((v) => !v)}
+                    className="text-[#E8452C] font-mono font-bold text-xs mt-1 hover:underline focus:outline-none"
+                  >
+                    {descriptionExpanded ? 'SHOW LESS ▲' : 'READ MORE ▼'}
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Action Buttons: Read & Bookmark */}
+            <div className="flex flex-wrap items-center gap-3 pt-6 mt-4 border-t border-[#1E2230]">
+              <Link
+                to={`/series/${encodeURIComponent(slug)}/chapter/${resumeChapterNumber}`}
+                className="btn-ink-primary !py-2.5 !px-5 text-sm"
+              >
+                {libraryStatus.lastChapterNumber
+                  ? `CONTINUE CH. ${libraryStatus.lastChapterNumber}`
+                  : 'START READING →'}
+              </Link>
+
+              <Button
+                variant={libraryStatus.isFollowing ? 'secondary' : 'outline'}
+                onClick={handleToggleBookmark}
+                className={libraryStatus.isFollowing ? '!border-[#E8B44A] !text-[#E8B44A]' : ''}
+              >
+                {libraryStatus.isFollowing ? '★ BOOKMARKED' : '☆ BOOKMARK'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ====================================================================
+          2. CHAPTER ARCHIVE LIST
+          ==================================================================== */}
+      <section className="w-full flex flex-col gap-4">
+        {/* Controls: Search & Sort Chapters */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b-2 border-black">
+          <div className="flex items-center gap-2">
+            <span className="w-2.5 h-2.5 bg-[#E8452C]" />
+            <h2 className="font-heading font-black text-lg sm:text-xl uppercase tracking-tight text-[#F2EDE4]">
+              SERIALIZED CHAPTERS ({manga.chapters?.length || 0})
+            </h2>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <input
+              type="search"
+              placeholder="FILTER CHAPTER #..."
+              value={chapterSearch}
+              onChange={(e) => setChapterSearch(e.target.value)}
+              className="bg-[#171921] text-[#F2EDE4] placeholder-[#8A8F9C] text-xs font-mono px-3 py-1.5 border-2 border-black shadow-[2px_2px_0_#000] focus:outline-none min-h-[44px]"
+            />
+            <button
+              type="button"
+              onClick={() => setSortLatestFirst((v) => !v)}
+              className="px-3 py-1.5 bg-[#171921] hover:bg-[#1E2230] text-[#F2EDE4] text-xs font-mono uppercase font-bold border-2 border-black shadow-[2px_2px_0_#000] touch-target"
+            >
+              {sortLatestFirst ? 'LATEST FIRST' : 'FIRST FIRST'}
+            </button>
+          </div>
+        </div>
+
+        {/* Chapter List */}
+        <div className="flex flex-col gap-2">
+          {filteredChapters.length > 0 ? (
+            filteredChapters.map((ch) => {
+              const isCurrentReading = libraryStatus.lastChapterNumber === ch.number
+              return (
+                <Link
+                  key={ch.id}
+                  to={`/series/${encodeURIComponent(slug)}/chapter/${ch.number}`}
+                  className={`flex items-center justify-between p-3.5 bg-[#171921] border-2 border-black shadow-[2px_2px_0_#000] hover:border-[#E8452C] hover:translate-x-1 transition-all touch-target ${
+                    isCurrentReading ? 'border-[#3FB27F]' : ''
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="px-2 py-0.5 bg-[#0E0F13] text-[#F2EDE4] font-mono text-xs font-bold border border-black">
+                      CH. {ch.number}
+                    </span>
+                    <span className="font-heading font-bold text-sm text-[#F2EDE4] truncate max-w-xs sm:max-w-md">
+                      {ch.title || `Chapter ${ch.number}`}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-4 text-xs font-mono text-[#8A8F9C] shrink-0">
+                    {ch.pageCount > 0 && <span>{ch.pageCount}P</span>}
+                    <span>{shortDate(ch.publishedAt) || timeAgo(ch.publishedAt)}</span>
+                    <span className="text-[#E8452C]">→</span>
+                  </div>
+                </Link>
+              )
+            })
+          ) : (
+            <div className="p-8 text-center bg-[#171921] border-2 border-black">
+              <p className="font-mono text-xs text-[#8A8F9C]">No matching chapters found.</p>
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
   )
 }

@@ -1,141 +1,230 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { api } from '../lib/api'
-import { readerPath, resumeTarget } from '../lib/resume.js'
-import MangaCard from '../components/MangaCard.jsx'
-import { HeartIcon, PlayIcon } from '../components/Icons.jsx'
+import { api } from '../lib/api.js'
+import { timeAgo } from '../lib/format.js'
+import SkeletonCard from '../components/ui/SkeletonCard.jsx'
+import Button from '../components/ui/Button.jsx'
+import SpineChip from '../components/ui/SpineChip.jsx'
 
 const TABS = [
-  ['following', 'Following'],
-  ['liked', 'Liked'],
-  ['history', 'History'],
+  { id: 'history', label: 'READING' },
+  { id: 'following', label: 'BOOKMARKED' },
+  { id: 'completed', label: 'COMPLETED' },
 ]
 
-const EMPTY = {
-  following: 'You are not following anything yet. Open a manga and press Follow to keep it here.',
-  liked: 'Nothing liked yet. Tap the heart on a manga you enjoy.',
-  history: 'Your reading history will show up here once you open a chapter.',
-}
-
 export default function Library() {
-  const [tab, setTab] = useState('following')
+  const [activeTab, setActiveTab] = useState('history')
   const [page, setPage] = useState(1)
-  const [result, setResult] = useState(null)
-  const [error, setError] = useState('')
+  const [items, setItems] = useState([])
+  const [totalCount, setTotalCount] = useState(0)
+  const [totalPages, setTotalPages] = useState(1)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
   useEffect(() => {
     let cancelled = false
     setLoading(true)
     setError('')
+
+    // Fetch tab list from API
+    // The backend /api/library accepts tab=following|liked|history
+    const apiTab = activeTab === 'completed' ? 'following' : activeTab
+
     api.library
-      .list({ tab, page, pageSize: 24 })
-      .then((r) => !cancelled && setResult(r))
-      .catch((e) => !cancelled && setError(e.message))
-      .finally(() => !cancelled && setLoading(false))
+      .list({ tab: apiTab, page, pageSize: 24 })
+      .then((res) => {
+        if (cancelled) return
+        let list = res.items || []
+        // If tab is 'completed', filter completed manga or 0 unread
+        if (activeTab === 'completed') {
+          list = list.filter((item) => item.status === 'Completed' || item.unreadCount === 0)
+        }
+        setItems(list)
+        setTotalCount(res.totalCount || list.length)
+        setTotalPages(res.totalPages || 1)
+        setLoading(false)
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err.message || 'Failed to load library items.')
+          setLoading(false)
+        }
+      })
+
     return () => {
       cancelled = true
     }
-  }, [tab, page])
+  }, [activeTab, page])
 
-  const switchTab = (key) => {
-    setTab(key)
+  const handleTabSwitch = (tabId) => {
+    setActiveTab(tabId)
     setPage(1)
-    setResult(null)
   }
 
   return (
-    <div>
-      <h1 className="font-display text-3xl font-bold">Your library</h1>
-      <p className="mb-6 text-sm text-mute">Pick up where you left off.</p>
-
-      <div className="mb-8 flex gap-6 border-b border-line">
-        {TABS.map(([key, label]) => (
-          <button
-            key={key}
-            onClick={() => switchTab(key)}
-            className={`-mb-px border-b-2 pb-2 text-sm transition ${
-              tab === key ? 'border-accent font-semibold text-ink' : 'border-transparent text-mute hover:text-ink'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      {error && <p className="notice-err mb-4">{error}</p>}
-
-      {loading && !result ? (
-        <p className="py-20 text-center text-mute">Loading…</p>
-      ) : result?.items.length === 0 ? (
-        <div className="py-16 text-center">
-          <p className="mx-auto max-w-sm text-mute">{EMPTY[tab]}</p>
-          <Link to="/" className="btn mt-5">
-            Browse manga
-          </Link>
+    <div className="w-full flex flex-col gap-6 select-none">
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b-2 border-black">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="w-3 h-3 bg-[#E8452C] border border-black shadow-[1px_1px_0_#000]" />
+            <h1 className="font-heading font-black text-2xl sm:text-3xl uppercase tracking-tight text-[#F2EDE4]">
+              PERSONAL ARCHIVE
+            </h1>
+          </div>
+          <p className="font-mono text-xs text-[#8A8F9C] mt-1">
+            {loading ? 'SYNCING USER PLATES...' : `${items.length} TITLES IN VIEW`}
+          </p>
         </div>
-      ) : (
-        <div className={`poster-grid transition-opacity ${loading ? 'opacity-60' : ''}`}>
-          {(result?.items || []).map((item, i) => (
-            <LibraryCard key={item.mangaId} item={item} index={i} />
+
+        {/* Tab Switcher */}
+        <div className="flex items-center gap-1.5 p-1 bg-[#171921] border-2 border-black shadow-[2px_2px_0_#000]">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => handleTabSwitch(t.id)}
+              className={`px-3 py-1.5 font-heading font-bold text-xs uppercase tracking-wider border-2 transition-all touch-target ${
+                activeTab === t.id
+                  ? 'bg-[#E8452C] text-[#F2EDE4] border-black shadow-[2px_2px_0_#000]'
+                  : 'text-[#8A8F9C] border-transparent hover:text-[#F2EDE4]'
+              }`}
+            >
+              {t.label}
+            </button>
           ))}
         </div>
-      )}
+      </div>
 
-      {result && result.totalPages > 1 && (
-        <div className="mt-10 flex items-center justify-center gap-3">
-          <button className="btn-quiet" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-            Previous
-          </button>
-          <span className="text-sm text-mute">
-            Page {result.page} of {result.totalPages}
+      {/* Manga Grid with Progress Bars */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4 lg:gap-5">
+        {loading ? (
+          <SkeletonCard count={6} />
+        ) : error ? (
+          <div className="col-span-full py-16 text-center bg-[#171921] border-2 border-[#E8452C] p-6">
+            <p className="font-sans text-xs text-[#E8452C] mb-2">{error}</p>
+            <Button variant="primary" size="sm" onClick={() => setPage(1)}>
+              RETRY
+            </Button>
+          </div>
+        ) : items.length > 0 ? (
+          items.map((item) => {
+            const resumeCh = item.lastChapterNumber ?? item.firstChapterNumber ?? 1
+            const relativeRead = item.lastReadAt ? timeAgo(item.lastReadAt) : null
+
+            // Estimated read progress (chapters read vs total remaining)
+            const readCount = item.lastChapterNumber ? Number(item.lastChapterNumber) : 0
+            const totalRemaining = item.unreadCount || 0
+            const estimatedTotal = Math.max(readCount + totalRemaining, 1)
+            const progressPercent = Math.min(Math.round((readCount / estimatedTotal) * 100), 100)
+
+            return (
+              <article
+                key={item.mangaId}
+                className="print-card-interactive flex flex-col h-full overflow-hidden"
+              >
+                {/* Cover (2:3 Aspect Ratio) */}
+                <Link
+                  to={`/series/${encodeURIComponent(item.slug)}`}
+                  className="relative aspect-[2/3] w-full bg-[#0E0F13] border-b-2 border-black overflow-hidden block"
+                >
+                  {item.coverImageUrl ? (
+                    <img
+                      src={item.coverImageUrl}
+                      alt={item.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center font-mono text-xs text-[#8A8F9C]">
+                      INK
+                    </div>
+                  )}
+
+                  <div className="absolute top-2 right-2">
+                    <SpineChip status={item.status} />
+                  </div>
+
+                  {item.lastChapterNumber !== null && (
+                    <div className="absolute bottom-2 left-2">
+                      <span className="px-2 py-0.5 bg-black/90 text-[#3FB27F] font-mono text-[10px] font-bold border border-black shadow-[2px_2px_0_#000]">
+                        CH. {item.lastChapterNumber}
+                      </span>
+                    </div>
+                  )}
+                </Link>
+
+                {/* Progress Bar Strip */}
+                <div className="w-full bg-[#0E0F13] border-b border-black h-2 overflow-hidden">
+                  <div
+                    className="h-full bg-[#E8452C] transition-all duration-300"
+                    style={{ width: `${progressPercent || 10}%` }}
+                    title={`${progressPercent}% completed`}
+                  />
+                </div>
+
+                {/* Info & Resume Action */}
+                <div className="p-3 flex flex-col justify-between flex-1 bg-[#171921]">
+                  <div>
+                    <h3 className="font-heading font-bold text-xs sm:text-sm text-[#F2EDE4] truncate hover:text-[#E8452C]">
+                      <Link to={`/series/${encodeURIComponent(item.slug)}`}>
+                        {item.title}
+                      </Link>
+                    </h3>
+                    <p className="font-mono text-[10px] text-[#8A8F9C] mt-1">
+                      {relativeRead ? `Read ${relativeRead}` : `${progressPercent}% Progress`}
+                    </p>
+                  </div>
+
+                  <Link
+                    to={`/series/${encodeURIComponent(item.slug)}/chapter/${resumeCh}`}
+                    className="mt-3 w-full py-1.5 bg-[#0E0F13] hover:bg-[#E8452C] text-[#F2EDE4] font-heading font-bold text-[11px] uppercase tracking-wider text-center border-2 border-black shadow-[2px_2px_0_#000] transition-colors touch-target flex items-center justify-center"
+                  >
+                    RESUME CH. {resumeCh} →
+                  </Link>
+                </div>
+              </article>
+            )
+          })
+        ) : (
+          <div className="col-span-full py-20 text-center bg-[#171921] border-2 border-black p-8">
+            <p className="font-heading font-black text-lg text-[#F2EDE4] uppercase">
+              YOUR {activeTab.toUpperCase()} SHELF IS EMPTY
+            </p>
+            <p className="font-sans text-xs text-[#8A8F9C] mt-1 mb-4">
+              Explore the catalog to bookmark or begin reading your favorite serializations.
+            </p>
+            <Link to="/browse" className="btn-ink-primary">
+              EXPLORE CATALOG
+            </Link>
+          </div>
+        )}
+      </div>
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-3 mt-8">
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={page <= 1}
+            onClick={() => setPage((p) => p - 1)}
+          >
+            ← PREV
+          </Button>
+          <span className="font-mono text-xs text-[#8A8F9C]">
+            PAGE {page} OF {totalPages}
           </span>
-          <button className="btn-quiet" disabled={page >= result.totalPages} onClick={() => setPage((p) => p + 1)}>
-            Next
-          </button>
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={page >= totalPages}
+            onClick={() => setPage((p) => p + 1)}
+          >
+            NEXT →
+          </Button>
         </div>
       )}
     </div>
-  )
-}
-
-function LibraryCard({ item, index }) {
-  const target = resumeTarget(item)
-
-  const progress =
-    item.lastChapterNumber == null
-      ? 'Not started'
-      : `Last read Ch. ${item.lastChapterNumber} · p. ${item.lastPageNumber || 1}`
-
-  return (
-    <MangaCard
-      index={index}
-      manga={{ slug: item.slug, title: item.title, coverImageUrl: item.coverImageUrl, status: item.status }}
-      subtitle={progress}
-      badge={
-        <>
-          {item.isLiked && (
-            <span className="absolute right-2 top-2 rounded-full bg-card/90 p-1 text-accent shadow-sm">
-              <HeartIcon filled width={13} height={13} />
-            </span>
-          )}
-          {item.isFollowing && item.unreadCount > 0 && (
-            <span className="absolute bottom-2 left-2 rounded-md bg-accent px-2 py-0.5 text-[11px] font-bold text-accent-ink shadow-sm">
-              {item.unreadCount} new
-            </span>
-          )}
-        </>
-      }
-    >
-      {target && (
-        <Link
-          to={readerPath(item.slug, target)}
-          className={`mt-2 ${target.caughtUp ? 'btn-quiet' : 'btn'} !px-3 !py-1.5 text-xs`}
-        >
-          {!target.caughtUp && <PlayIcon width={11} height={11} />}
-          {target.label}
-        </Link>
-      )}
-    </MangaCard>
   )
 }

@@ -7,7 +7,7 @@ const styles = {
 
 export default function StatusBadge({ status, className = '' }) {
   return (
-    <span className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${styles[status] ?? styles.Completed} ${className}`}>
+    <span className={`rounded px-2 py-0.5 text-[11px] font-medium ${styles[status] ?? styles.Completed} ${className}`}>
       {status}
     </span>
   )

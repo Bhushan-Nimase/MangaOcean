@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Text;
 using System.Threading.RateLimiting;
 using MangaDump.Data;
@@ -5,6 +6,7 @@ using MangaDump.Models;
 using MangaDump.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -36,6 +38,12 @@ namespace MangaDump
                     mysql => mysql.EnableRetryOnFailure()));
 
             builder.Services.AddScoped<IFileStorage, LocalFileStorage>();
+            builder.Services.AddSingleton<ContentCache>();
+
+            // gzip/brotli for JSON, JS and CSS (images are already compressed, so they're skipped by default)
+            builder.Services.AddResponseCompression(o => o.EnableForHttps = true);
+            builder.Services.Configure<BrotliCompressionProviderOptions>(o => o.Level = CompressionLevel.Fastest);
+            builder.Services.Configure<GzipCompressionProviderOptions>(o => o.Level = CompressionLevel.Fastest);
 
             // ---------- Authentication & authorization ----------
 
@@ -142,6 +150,7 @@ namespace MangaDump
                 using var scope = app.Services.CreateScope();
                 await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
                 await IdentitySeeder.SeedAsync(scope.ServiceProvider, app.Configuration);
+                await MangaSeeder.SeedAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>());
             }
             else
             {
@@ -162,9 +171,12 @@ namespace MangaDump
                 // The React build only needs same-origin scripts/styles/images/API calls
                 headers["Content-Security-Policy"] =
                     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-                    "font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+                    "font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://picsum.photos https://fastly.picsum.photos; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
                 await next();
             });
+
+            // Not for /api/auth: tokens live in those responses, and compressing secrets over HTTPS invites BREACH
+            app.UseWhen(c => !c.Request.Path.StartsWithSegments("/api/auth"), b => b.UseResponseCompression());
 
             app.UseHttpsRedirection();
 

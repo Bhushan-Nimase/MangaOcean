@@ -8,7 +8,12 @@ public class LocalFileStorage(IWebHostEnvironment env) : IFileStorage
     private static readonly HashSet<string> AllowedExtensions =
         new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif" };
 
-    private string UploadsRoot => Path.Combine(env.WebRootPath, "uploads");
+    // WebRootPath can be null when there is no wwwroot folder yet; fall back gracefully.
+    private string WebRoot => string.IsNullOrEmpty(env.WebRootPath)
+        ? Path.Combine(env.ContentRootPath, "wwwroot")
+        : env.WebRootPath;
+
+    private string UploadsRoot => Path.Combine(WebRoot, "uploads");
 
     public bool IsAllowedImage(IFormFile file, out string? error)
     {
@@ -41,20 +46,24 @@ public class LocalFileStorage(IWebHostEnvironment env) : IFileStorage
         return true;
     }
 
-    // Checks the real file header so a renamed .exe/.html can't be uploaded as .jpg
+    // Checks the real file header so a renamed .exe/.html cannot be uploaded as .jpg
     private static bool HasImageSignature(IFormFile file)
     {
         Span<byte> h = stackalloc byte[12];
         using var stream = file.OpenReadStream();
-        if (stream.ReadAtLeast(h, h.Length, throwOnEndOfStream: false) < h.Length)
-            return false;
+        var read = stream.ReadAtLeast(h, minimumBytes: 4, throwOnEndOfStream: false);
+        if (read < 4) return false;
 
         var jpeg = h[0] == 0xFF && h[1] == 0xD8 && h[2] == 0xFF;
-        var png = h[0] == 0x89 && h[1] == 0x50 && h[2] == 0x4E && h[3] == 0x47;
-        var gif = h[0] == (byte)'G' && h[1] == (byte)'I' && h[2] == (byte)'F' && h[3] == (byte)'8';
-        var webp = h[0] == (byte)'R' && h[1] == (byte)'I' && h[2] == (byte)'F' && h[3] == (byte)'F'
-                   && h[8] == (byte)'W' && h[9] == (byte)'E' && h[10] == (byte)'B' && h[11] == (byte)'P';
-        var avif = h[4] == (byte)'f' && h[5] == (byte)'t' && h[6] == (byte)'y' && h[7] == (byte)'p';
+        var png  = h[0] == 0x89 && h[1] == 0x50 && h[2] == 0x4E && h[3] == 0x47;
+        var gif  = h[0] == (byte)'G' && h[1] == (byte)'I' && h[2] == (byte)'F' && h[3] == (byte)'8';
+
+        // WebP / AVIF need more bytes
+        var webp = read >= 12 &&
+                   h[0] == (byte)'R' && h[1] == (byte)'I' && h[2] == (byte)'F' && h[3] == (byte)'F' &&
+                   h[8] == (byte)'W' && h[9] == (byte)'E' && h[10] == (byte)'B' && h[11] == (byte)'P';
+        var avif = read >= 8 &&
+                   h[4] == (byte)'f' && h[5] == (byte)'t' && h[6] == (byte)'y' && h[7] == (byte)'p';
 
         return jpeg || png || gif || webp || avif;
     }
@@ -65,7 +74,7 @@ public class LocalFileStorage(IWebHostEnvironment env) : IFileStorage
         var fileName = $"{Guid.NewGuid():N}{extension}";
 
         var directory = Path.Combine(UploadsRoot, folder);
-        Directory.CreateDirectory(directory);
+        Directory.CreateDirectory(directory); // idempotent — creates wwwroot/uploads/<folder> if missing
 
         await using var stream = File.Create(Path.Combine(directory, fileName));
         await file.CopyToAsync(stream, ct);

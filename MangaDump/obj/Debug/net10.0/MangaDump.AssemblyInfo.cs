@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MangaDump")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4d249a7928b1cb22d8bd81ae672ccaba97821ea1")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c666b9a118b5dd38ffb92951a25a22000403b1e8")]
 [assembly: System.Reflection.AssemblyProductAttribute("MangaDump")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MangaDump")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
