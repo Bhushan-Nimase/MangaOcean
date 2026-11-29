@@ -17,7 +17,7 @@ namespace MangaDump.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.13")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
@@ -134,6 +134,8 @@ namespace MangaDump.Migrations
 
                     b.HasIndex("MangaId", "Number")
                         .IsUnique();
+
+                    b.HasIndex("MangaId", "PublishedAt");
 
                     b.ToTable("Chapters");
                 });
@@ -356,6 +358,8 @@ namespace MangaDump.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedAt");
+
                     b.HasIndex("Slug")
                         .IsUnique();
 
@@ -400,6 +404,64 @@ namespace MangaDump.Migrations
                     b.HasIndex("UserId", "RevokedAt");
 
                     b.ToTable("RefreshTokens");
+                });
+
+            modelBuilder.Entity("MangaDump.Models.TitleState", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsFollowing")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsLiked")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("LastChapterId")
+                        .HasMaxLength(36)
+                        .HasColumnType("varchar(36)");
+
+                    b.Property<string>("LastChapterNumber")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<int?>("LastPage")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("LastReadAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("SeenLastChapter")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("TitleId")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("varchar(36)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "IsFollowing");
+
+                    b.HasIndex("UserId", "IsLiked");
+
+                    b.HasIndex("UserId", "LastReadAt");
+
+                    b.HasIndex("UserId", "TitleId")
+                        .IsUnique();
+
+                    b.ToTable("TitleStates");
                 });
 
             modelBuilder.Entity("MangaDump.Models.UserFilterSetting", b =>
@@ -612,7 +674,7 @@ namespace MangaDump.Migrations
                         .IsRequired();
 
                     b.HasOne("MangaDump.Models.AppUser", "User")
-                        .WithMany()
+                        .WithMany("LibraryEntries")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -633,11 +695,22 @@ namespace MangaDump.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("MangaDump.Models.UserFilterSetting", b =>
+            modelBuilder.Entity("MangaDump.Models.TitleState", b =>
                 {
                     b.HasOne("MangaDump.Models.AppUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("MangaDump.Models.UserFilterSetting", b =>
+                {
+                    b.HasOne("MangaDump.Models.AppUser", "User")
+                        .WithOne("FilterSetting")
+                        .HasForeignKey("MangaDump.Models.UserFilterSetting", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -697,6 +770,10 @@ namespace MangaDump.Migrations
 
             modelBuilder.Entity("MangaDump.Models.AppUser", b =>
                 {
+                    b.Navigation("FilterSetting");
+
+                    b.Navigation("LibraryEntries");
+
                     b.Navigation("RefreshTokens");
                 });
 

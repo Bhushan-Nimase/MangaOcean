@@ -517,3 +517,8 @@ C:\Users\Bhushan\Desktop\Asher\MangaOcean\MangaDump\obj\Debug\net10.0\compressed
 C:\Users\Bhushan\Desktop\Asher\MangaOcean\MangaDump\obj\Debug\net10.0\compressed\jjw0fz44ud-{0}-lz5zisl9xb-lz5zisl9xb.gz
 C:\Users\Bhushan\Desktop\Asher\MangaOcean\MangaDump\obj\Debug\net10.0\compressed\yi64d6bus2-{0}-v1vy2to33n-v1vy2to33n.gz
 C:\Users\Bhushan\Desktop\Asher\MangaOcean\MangaDump\obj\Debug\net10.0\compressed\jgyhi2ahrw-{0}-ysew0n4kjn-ysew0n4kjn.gz
+C:\Users\Bhushan\Desktop\Asher\MangaOcean\MangaDump\bin\Debug\net10.0\session-state\bulk-import-checkpoint.json
+C:\Users\Bhushan\Desktop\Asher\MangaOcean\MangaDump\bin\Debug\net10.0\EFCore.Tools.dll
+C:\Users\Bhushan\Desktop\Asher\MangaOcean\MangaDump\bin\Debug\net10.0\System.Formats.Asn1.dll
+C:\Users\Bhushan\Desktop\Asher\MangaOcean\MangaDump\bin\Debug\net10.0\System.Security.Cryptography.Pkcs.dll
+C:\Users\Bhushan\Desktop\Asher\MangaOcean\MangaDump\bin\Debug\net10.0\runtimes\win\lib\net10.0\System.Security.Cryptography.Pkcs.dll

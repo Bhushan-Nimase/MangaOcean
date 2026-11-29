@@ -41,6 +41,14 @@ namespace MangaDump
             builder.Services.AddSingleton<IFileStorage, LocalFileStorage>();
             builder.Services.AddSingleton<ContentCache>();
 
+            // Live MangaDex browsing: titles, chapters and proxied images. Nothing is stored locally.
+            builder.Services.AddHttpClient<MangaDexService>(c =>
+                {
+                    c.Timeout = TimeSpan.FromSeconds(20);
+                    c.DefaultRequestHeaders.UserAgent.ParseAdd("MangaOcean/1.0 (+https://github.com/Asher/MangaOcean)");
+                })
+                .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+
             // Resilient bulk import background service for MangaDex
             builder.Services.AddSingleton<BulkImportService>();
 

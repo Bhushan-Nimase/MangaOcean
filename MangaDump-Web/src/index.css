@@ -446,6 +446,14 @@ textarea {
   animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
+/* Hide scrollbars on sideways-scrolling rows (chips, sliders) but keep them scrollable */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Slim scrollbars */
 * {
   scrollbar-width: thin;

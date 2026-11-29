@@ -13,6 +13,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<LibraryEntry> LibraryEntries => Set<LibraryEntry>();
     public DbSet<UserFilterSetting> FilterSettings => Set<UserFilterSetting>();
+    public DbSet<TitleState> TitleStates => Set<TitleState>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -66,6 +67,24 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             e.HasOne(x => x.User)
                 .WithOne(u => u.FilterSetting)
                 .HasForeignKey<UserFilterSetting>(x => x.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<TitleState>(e =>
+        {
+            e.Property(x => x.TitleId).HasMaxLength(36).IsRequired();
+            e.Property(x => x.LastChapterId).HasMaxLength(36);
+            e.Property(x => x.LastChapterNumber).HasMaxLength(20);
+            e.Property(x => x.SeenLastChapter).HasMaxLength(20);
+
+            e.HasIndex(x => new { x.UserId, x.TitleId }).IsUnique();
+            e.HasIndex(x => new { x.UserId, x.IsFollowing });
+            e.HasIndex(x => new { x.UserId, x.IsLiked });
+            e.HasIndex(x => new { x.UserId, x.LastReadAt });
+
+            e.HasOne(x => x.User)
+                .WithMany()
+                .HasForeignKey(x => x.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 

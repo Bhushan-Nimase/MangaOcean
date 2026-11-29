@@ -1,111 +1,114 @@
-import { useQuery } from '@tanstack/react-query'
-import { api } from '../lib/api.js'
-import FeaturedCarousel from '../components/home/FeaturedCarousel.jsx'
-import MarqueeTicker from '../components/ui/MarqueeTicker.jsx'
-import GenreRail from '../components/home/GenreRail.jsx'
-import HorizontalMangaRow from '../components/home/HorizontalMangaRow.jsx'
-import SpeedLineDivider from '../components/ui/SpeedLineDivider.jsx'
-import Footer from '../components/layout/Footer.jsx'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { api } from '../lib/api'
+import { useAuth } from '../lib/AuthContext.jsx'
+import TitleCard from '../components/TitleCard.jsx'
+import Slider from '../components/Slider.jsx'
+import TrendingHero from '../components/TrendingHero.jsx'
+import { ChevronIcon } from '../components/Icons.jsx'
+
+function Section({ title, to, children }) {
+  return (
+    <section>
+      <div className="mb-4 flex items-end justify-between gap-3">
+        <h2 className="section-title">{title}</h2>
+        {to && (
+          <Link to={to} className="inline-flex items-center gap-0.5 text-sm text-mute hover:text-accent">
+            View all <ChevronIcon width={14} height={14} />
+          </Link>
+        )}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+function Loading() {
+  return (
+    <div className="space-y-10" aria-busy="true" aria-label="Loading">
+      <div className="skeleton h-48 sm:h-64" />
+      <div className="poster-grid">
+        {Array.from({ length: 10 }, (_, i) => (
+          <div key={i} className="skeleton aspect-[2/3]" />
+        ))}
+      </div>
+    </div>
+  )
+}
 
 export default function Home() {
-  // Query 1: Home feed from real API
-  const {
-    data: homeData,
-    isLoading: isHomeLoading,
-    isError: isHomeError,
-    error: homeError,
-    refetch: refetchHome,
-  } = useQuery({
-    queryKey: ['homeFeed'],
-    queryFn: () => api.home(),
-    staleTime: 60 * 1000,
-  })
+  const { user } = useAuth()
+  const [data, setData] = useState(null)
+  const [follows, setFollows] = useState(null)
+  const [error, setError] = useState('')
 
-  // Query 2: Genres list
-  const { data: genres } = useQuery({
-    queryKey: ['genresList'],
-    queryFn: () => api.genres.list(),
-    staleTime: 5 * 60 * 1000,
-  })
+  useEffect(() => {
+    let cancelled = false
+    api.mdx
+      .home()
+      .then((d) => !cancelled && setData(d))
+      .catch((e) => !cancelled && setError(e.message))
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
-  if (isHomeError) {
-    return (
-      <div className="w-full py-16 text-center">
-        <div className="max-w-md mx-auto p-6 bg-[var(--surface)] border-2 border-[var(--accent)] shadow-[2px_2px_0_var(--border)]">
-          <div className="w-10 h-10 mx-auto mb-3 bg-[var(--accent)] text-[var(--accent-contrast)] text-[var(--text-primary)] font-heading font-black text-xl flex items-center justify-center border-2 border-[var(--border)]">
-            !
-          </div>
-          <h2 className="font-heading font-bold text-xl text-[var(--text-primary)] uppercase tracking-tight">
-            PRESS SYSTEM MALFUNCTION
-          </h2>
-          <p className="font-sans text-xs text-[var(--text-muted)] mt-2">
-            {homeError?.message || 'Failed to connect to the manga dispatch server.'}
-          </p>
-          <button
-            type="button"
-            onClick={() => refetchHome()}
-            className="btn-ink-primary mt-5"
-          >
-            RETRY CONNECTION
-          </button>
-        </div>
-      </div>
-    )
-  }
+  // Members: their follows, new chapters first
+  useEffect(() => {
+    if (!user) {
+      setFollows(null)
+      return
+    }
+    let cancelled = false
+    api.mdx
+      .library({ tab: 'following', page: 1, pageSize: 20 })
+      .then((r) => !cancelled && setFollows(r))
+      .catch(() => !cancelled && setFollows(null))
+    return () => {
+      cancelled = true
+    }
+  }, [user?.id])
 
-  const featured = homeData?.featured || []
-  const latest = homeData?.latest || []
-  const topFollowed = homeData?.topFollowed || []
-  const newlyAdded = homeData?.newlyAdded || []
+  if (error) return <p className="notice-err">{error}</p>
+  if (!data) return <Loading />
 
   return (
-    <div className="w-full flex flex-col">
-      {/* 1. Hero Spotlight Carousel */}
-      {isHomeLoading ? (
-        <div className="w-full h-80 sm:h-96 print-skeleton border-2 border-[var(--border)] my-4" />
-      ) : (
-        <FeaturedCarousel featured={featured} />
+    <div className="space-y-10 sm:space-y-12">
+      <TrendingHero items={data.trending} />
+
+      {follows && follows.items.length > 0 && (
+        <Section title="Your follows" to="/library">
+          <Slider label="Your followed titles">
+            {follows.items.map(({ title, hasNew, lastChapterNumber }) => (
+              <TitleCard key={title.id} t={title} isNew={hasNew}>
+                <p className="mt-1 truncate text-xs text-mute">
+                  {lastChapterNumber ? `Read to Ch. ${lastChapterNumber}` : 'Not started'}
+                </p>
+              </TitleCard>
+            ))}
+          </Slider>
+        </Section>
       )}
 
-      {/* 2. Marquee Ticker Strip directly under hero */}
-      <MarqueeTicker items={latest} />
+      <Section title="Latest updates" to="/browse?sort=latest">
+        <div className="poster-grid">
+          {data.latest.map((t) => (
+            <TitleCard key={t.id} t={t} />
+          ))}
+        </div>
+      </Section>
 
-      {/* 3. Genre Filter Rail */}
-      <GenreRail genres={genres || []} />
-
-      <SpeedLineDivider className="!my-4" />
-
-      {/* 4. Horizontal Scroll Row: POPULAR THIS WEEK */}
-      <HorizontalMangaRow
-        title="POPULAR THIS WEEK"
-        subtitle="READER RANKINGS"
-        items={topFollowed}
-        isLoading={isHomeLoading}
-        badgeColor="bg-[var(--surface)]"
-      />
-
-      {/* 5. Horizontal Scroll Row: LATEST UPDATES */}
-      <HorizontalMangaRow
-        title="LATEST UPDATES"
-        subtitle="FRESH FROM THE PRESS"
-        items={latest}
-        isLoading={isHomeLoading}
-        badgeColor="bg-[var(--accent)] text-[var(--accent-contrast)]"
-      />
-
-      {/* 6. Horizontal Scroll Row: NEW RELEASES */}
-      <HorizontalMangaRow
-        title="NEW RELEASES"
-        subtitle="JUST SERIALIZED"
-        items={newlyAdded}
-        isLoading={isHomeLoading}
-        badgeColor="bg-[var(--surface)]"
-      />
-
-      <SpeedLineDivider className="!my-6" />
-
-      {/* 7. Footer */}
-      <Footer />
+      <Section title="New titles" to="/browse?sort=new">
+        {data.new.length === 0 ? (
+          <p className="text-sm text-mute">No new titles yet.</p>
+        ) : (
+          <Slider label="New titles">
+            {data.new.map((t) => (
+              <TitleCard key={t.id} t={t} />
+            ))}
+          </Slider>
+        )}
+      </Section>
     </div>
   )
 }

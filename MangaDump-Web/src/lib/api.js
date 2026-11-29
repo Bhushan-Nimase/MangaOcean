@@ -87,6 +87,20 @@ const query = (params = {}) => {
 }
 
 export const api = {
+  mdx: {
+    me: (id) => request(`/api/mdx/me/titles/${encodeURIComponent(id)}`),
+    follow: (id, value) => request(`/api/mdx/me/titles/${encodeURIComponent(id)}/follow`, { method: 'PUT', json: { value } }),
+    like: (id, value) => request(`/api/mdx/me/titles/${encodeURIComponent(id)}/like`, { method: 'PUT', json: { value } }),
+    progress: (id, body) => request(`/api/mdx/me/titles/${encodeURIComponent(id)}/progress`, { method: 'PUT', json: body }),
+    seen: (id) => request(`/api/mdx/me/titles/${encodeURIComponent(id)}/seen`, { method: 'POST' }),
+    library: (params) => request(`/api/mdx/me/library${query(params)}`),
+    home: () => request('/api/mdx/home'),
+    titles: (params) => request(`/api/mdx/titles${query(params)}`),
+    title: (id) => request(`/api/mdx/titles/${encodeURIComponent(id)}`),
+    chapters: (id, page, pageSize) =>
+      request(`/api/mdx/titles/${encodeURIComponent(id)}/chapters${query({ page, pageSize })}`),
+    reader: (id, quality) => request(`/api/mdx/chapters/${encodeURIComponent(id)}${query({ quality })}`),
+  },
   import: {
     search: (source, q) => request(`/api/import/search${query({ source, q })}`),
     cover: (mangaId, url) => request('/api/import/cover', { method: 'POST', json: { mangaId, url } }),

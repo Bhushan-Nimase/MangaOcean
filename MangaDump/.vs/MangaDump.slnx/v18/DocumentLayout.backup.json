@@ -36,10 +36,11 @@
               "RelativeDocumentMoniker": "Controllers\\Api\\ChaptersController.cs",
               "ToolTip": "C:\\Users\\Bhushan\\Desktop\\Asher\\MangaOcean\\MangaDump\\Controllers\\Api\\ChaptersController.cs",
               "RelativeToolTip": "Controllers\\Api\\ChaptersController.cs",
-              "ViewState": "AgIAACgAAAAAAAAAAAAQwBkAAAAUAAAAAAAAAA==",
+              "ViewState": "AgIAADMAAAAAAAAAAAAYwBkAAAAUAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-10-29T08:14:01.747Z",
-              "EditorCaption": ""
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
@@ -51,7 +52,9 @@
               "RelativeToolTip": "Program.cs",
               "ViewState": "AgIAAAgAAAAAAAAAAAAAwAsAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-15T08:15:32.761Z"
+              "WhenOpened": "2026-10-15T08:15:32.761Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
             }
           ]
         }
