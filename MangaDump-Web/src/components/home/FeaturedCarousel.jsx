@@ -25,7 +25,7 @@ export default function FeaturedCarousel({ featured = [] }) {
   return (
     <section aria-label="Featured Manga Spotlight" className="relative w-full my-4">
       {/* Container with print border and offset shadow */}
-      <div className="relative overflow-hidden bg-[#171921] border-2 border-black shadow-[6px_6px_0_#000]">
+      <div className="relative overflow-hidden bg-[var(--surface)] border-2 border-[var(--border)] shadow-[4px_4px_0_var(--border)]">
         {/* Halftone dot pattern overlay (8% opacity) */}
         <div className="halftone-overlay pointer-events-none" />
 
@@ -35,7 +35,7 @@ export default function FeaturedCarousel({ featured = [] }) {
           className="absolute -right-20 -top-20 w-80 h-80 opacity-10 pointer-events-none"
           style={{
             background:
-              'repeating-linear-gradient(45deg, #F2EDE4, #F2EDE4 2px, transparent 2px, transparent 12px)',
+              'repeating-linear-gradient(45deg, var(--text-primary), var(--text-primary) 2px, transparent 2px, transparent 12px)',
           }}
         />
 
@@ -45,7 +45,7 @@ export default function FeaturedCarousel({ featured = [] }) {
             <div>
               {/* Badges line */}
               <div className="flex items-center gap-2 flex-wrap mb-3">
-                <span className="px-2.5 py-0.5 bg-[#E8452C] text-[#F2EDE4] font-heading font-black text-xs uppercase tracking-wider border-2 border-black shadow-[2px_2px_0_#000]">
+                <span className="px-2.5 py-0.5 bg-[var(--accent)] text-[var(--accent-contrast)] text-[var(--text-primary)] font-heading font-black text-xs uppercase tracking-wider border-2 border-[var(--border)] shadow-[1px_1px_0_var(--border)]">
                   FEATURED SPOTLIGHT
                 </span>
                 <TypeBadge genres={current.genres} />
@@ -53,17 +53,17 @@ export default function FeaturedCarousel({ featured = [] }) {
               </div>
 
               {/* Title */}
-              <h2 className="font-heading font-extrabold text-2xl sm:text-4xl lg:text-5xl text-[#F2EDE4] leading-tight tracking-tight mt-1 mb-3">
+              <h2 className="font-heading font-extrabold text-2xl sm:text-4xl lg:text-5xl text-[var(--text-primary)] leading-tight tracking-tight mt-1 mb-3">
                 <Link
                   to={`/series/${encodeURIComponent(current.slug)}`}
-                  className="hover:text-[#E8452C] transition-colors"
+                  className="hover:text-[var(--accent)] transition-colors"
                 >
                   {current.title}
                 </Link>
               </h2>
 
               {/* Description */}
-              <p className="font-sans text-sm sm:text-base text-[#8A8F9C] line-clamp-3 sm:line-clamp-4 max-w-2xl leading-relaxed mb-4">
+              <p className="font-sans text-sm sm:text-base text-[var(--text-muted)] line-clamp-3 sm:line-clamp-4 max-w-2xl leading-relaxed mb-4">
                 {current.description || 'No summary available.'}
               </p>
 
@@ -73,7 +73,7 @@ export default function FeaturedCarousel({ featured = [] }) {
                   {current.genres.slice(0, 4).map((g) => (
                     <span
                       key={g}
-                      className="px-2 py-0.5 bg-[#0E0F13] text-[#8A8F9C] text-xs font-mono border border-[#1E2230]"
+                      className="px-2 py-0.5 bg-[var(--bg)] text-[var(--text-muted)] text-xs font-mono border border-[var(--border)]"
                     >
                       #{g}
                     </span>
@@ -98,8 +98,8 @@ export default function FeaturedCarousel({ featured = [] }) {
 
               {/* Follower badge */}
               {current.followerCount > 0 && (
-                <span className="font-mono text-xs text-[#8A8F9C] ml-auto hidden sm:inline-flex items-center gap-1.5">
-                  <span className="text-[#E8B44A]">★</span> {current.followerCount.toLocaleString()} readers
+                <span className="font-mono text-xs text-[var(--text-muted)] ml-auto hidden sm:inline-flex items-center gap-1.5">
+                  <span className="text-[var(--text-muted)]">★</span> {current.followerCount.toLocaleString()} readers
                 </span>
               )}
             </div>
@@ -109,7 +109,7 @@ export default function FeaturedCarousel({ featured = [] }) {
           <div className="shrink-0 w-44 sm:w-56 lg:w-64">
             <Link
               to={`/series/${encodeURIComponent(current.slug)}`}
-              className="group block relative aspect-[2/3] w-full border-2 border-black shadow-[4px_4px_0_#000] overflow-hidden bg-[#0E0F13] transition-transform duration-200 group-hover:rotate-[-2deg]"
+              className="group block relative aspect-[2/3] w-full border-2 border-[var(--border)] shadow-[2px_2px_0_var(--border)] overflow-hidden bg-[var(--bg)] transition-transform duration-200 group-hover:rotate-[-2deg]"
             >
               {current.coverImageUrl ? (
                 <img
@@ -122,7 +122,7 @@ export default function FeaturedCarousel({ featured = [] }) {
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center bg-[#0E0F13] text-[#8A8F9C] font-mono text-xs p-4 text-center">
+                <div className="w-full h-full flex items-center justify-center bg-[var(--bg)] text-[var(--text-muted)] font-mono text-xs p-4 text-center">
                   NO COVER
                 </div>
               )}
@@ -132,17 +132,17 @@ export default function FeaturedCarousel({ featured = [] }) {
 
         {/* Carousel Bottom Control Bar */}
         {featured.length > 1 && (
-          <div className="border-t-2 border-black bg-[#0E0F13] px-4 py-2 flex items-center justify-between">
+          <div className="border-t-2 border-[var(--border)] bg-[var(--bg)] px-4 py-2 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               {featured.map((item, idx) => (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => setCurrentIndex(idx)}
-                  className={`h-2 transition-all border border-black ${
+                  className={`h-2 transition-all border border-[var(--border)] ${
                     idx === currentIndex
-                      ? 'w-8 bg-[#E8452C]'
-                      : 'w-3 bg-[#1E2230] hover:bg-[#8A8F9C]'
+                      ? 'w-8 bg-[var(--accent)] text-[var(--accent-contrast)]'
+                      : 'w-3 bg-[var(--surface)] hover:bg-[var(--text-muted)]'
                   }`}
                   aria-label={`Go to slide ${idx + 1}: ${item.title}`}
                 />
@@ -155,7 +155,7 @@ export default function FeaturedCarousel({ featured = [] }) {
                 onClick={() =>
                   setCurrentIndex((prev) => (prev - 1 + featured.length) % featured.length)
                 }
-                className="w-7 h-7 flex items-center justify-center bg-[#171921] hover:bg-[#E8452C] text-[#F2EDE4] border border-black font-mono font-bold text-xs"
+                className="w-7 h-7 flex items-center justify-center bg-[var(--surface)] hover:bg-[var(--accent)] text-[var(--text-primary)] border border-[var(--border)] font-mono font-bold text-xs"
                 aria-label="Previous slide"
               >
                 ◀
@@ -163,7 +163,7 @@ export default function FeaturedCarousel({ featured = [] }) {
               <button
                 type="button"
                 onClick={() => setCurrentIndex((prev) => (prev + 1) % featured.length)}
-                className="w-7 h-7 flex items-center justify-center bg-[#171921] hover:bg-[#E8452C] text-[#F2EDE4] border border-black font-mono font-bold text-xs"
+                className="w-7 h-7 flex items-center justify-center bg-[var(--surface)] hover:bg-[var(--accent)] text-[var(--text-primary)] border border-[var(--border)] font-mono font-bold text-xs"
                 aria-label="Next slide"
               >
                 ▶

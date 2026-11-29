@@ -1,77 +1,97 @@
 @import "tailwindcss";
 
 /*
-  Plain, flat, content-first (think Comick / Comix): neutral greys, one orange accent,
-  thin borders, no shadows or gradients. Every colour is a variable, so light/dark is just a swap.
+  Design tokens: CSS custom properties for black & white theming.
+  Light: #ffffff bg, #111111 text
+  Dark:  #1a1a1a bg, #f5f5f5 text
 */
 :root {
-  --paper: #f4f4f1;
-  --card: #ffffff;
-  --sunk: #ecece8;
-  --ink: #17181a;
-  --mute: #686a71;
-  --line: #dadad4;
+  --bg: #ffffff;
+  --surface: #f5f5f5;
+  --text-primary: #111111;
+  --text-muted: #666666;
+  --border: #e0e0e0;
+  --accent: #111111;
+  --accent-contrast: #ffffff;
 
-  --accent: #d9481f;
-  --accent-hover: #bd3b15;
-  --accent-ink: #ffffff;
-  --accent-soft: #fbe6de;
+  /* Semantic aliases */
+  --paper: var(--bg);
+  --card: var(--surface);
+  --sunk: var(--surface);
+  --ink: var(--text-primary);
+  --mute: var(--text-muted);
+  --line: var(--border);
+  --accent-ink: var(--accent-contrast);
+  --accent-hover: #333333;
+  --accent-soft: #eeeeee;
 
-  --sage: #2c7a52;
-  --sage-soft: #dcefe4;
-  --ochre: #96660f;
-  --ochre-soft: #f6e8c6;
+  --sage: var(--text-primary);
+  --sage-soft: var(--surface);
+  --ochre: var(--text-muted);
+  --ochre-soft: var(--surface);
 
   --page-x: 1rem;
   color-scheme: light;
 }
 
-:root[data-theme='dark'] {
-  --paper: #0f1012;
-  --card: #17181b;
-  --sunk: #1f2024;
-  --ink: #e9e9ec;
-  --mute: #9b9ca4;
-  --line: #2b2c31;
+[data-theme="dark"] {
+  --bg: #1a1a1a;
+  --surface: #242424;
+  --text-primary: #f5f5f5;
+  --text-muted: #888888;
+  --border: #333333;
+  --accent: #f5f5f5;
+  --accent-contrast: #111111;
 
-  --accent: #f0653a;
-  --accent-hover: #ff7b52;
-  --accent-ink: #1b0e08;
-  --accent-soft: #3a2018;
+  /* Semantic aliases */
+  --paper: var(--bg);
+  --card: var(--surface);
+  --sunk: var(--surface);
+  --ink: var(--text-primary);
+  --mute: var(--text-muted);
+  --line: var(--border);
+  --accent-ink: var(--accent-contrast);
+  --accent-hover: #ffffff;
+  --accent-soft: #333333;
 
-  --sage: #7fc29b;
-  --sage-soft: #1c2e24;
-  --ochre: #dcae52;
-  --ochre-soft: #332a12;
+  --sage: var(--text-primary);
+  --sage-soft: var(--surface);
+  --ochre: var(--text-muted);
+  --ochre-soft: var(--surface);
 
   color-scheme: dark;
 }
 
-/* No saved choice -> follow the operating system */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --paper: #0f1012;
-    --card: #17181b;
-    --sunk: #1f2024;
-    --ink: #e9e9ec;
-    --mute: #9b9ca4;
-    --line: #2b2c31;
+  :root:not([data-theme="light"]) {
+    --bg: #1a1a1a;
+    --surface: #242424;
+    --text-primary: #f5f5f5;
+    --text-muted: #888888;
+    --border: #333333;
+    --accent: #f5f5f5;
+    --accent-contrast: #111111;
 
-    --accent: #f0653a;
-    --accent-hover: #ff7b52;
-    --accent-ink: #1b0e08;
-    --accent-soft: #3a2018;
+    --paper: var(--bg);
+    --card: var(--surface);
+    --sunk: var(--surface);
+    --ink: var(--text-primary);
+    --mute: var(--text-muted);
+    --line: var(--border);
+    --accent-ink: var(--accent-contrast);
+    --accent-hover: #ffffff;
+    --accent-soft: #333333;
 
-    --sage: #7fc29b;
-    --sage-soft: #1c2e24;
-    --ochre: #dcae52;
-    --ochre-soft: #332a12;
+    --sage: var(--text-primary);
+    --sage-soft: var(--surface);
+    --ochre: var(--text-muted);
+    --ochre-soft: var(--surface);
 
     color-scheme: dark;
   }
 }
 
-/* Page padding grows with the screen; the header, <main> and the reader all share it */
+/* Page padding */
 @media (min-width: 40rem) {
   :root {
     --page-x: 1.5rem;
@@ -89,29 +109,33 @@
 }
 
 @theme inline {
-  --color-paper: var(--paper);
-  --color-card: var(--card);
-  --color-sunk: var(--sunk);
-  --color-ink: var(--ink);
-  --color-mute: var(--mute);
-  --color-line: var(--line);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-text-primary: var(--text-primary);
+  --color-text-muted: var(--text-muted);
+  --color-border: var(--border);
   --color-accent: var(--accent);
+  --color-accent-contrast: var(--accent-contrast);
+
+  --color-paper: var(--bg);
+  --color-card: var(--surface);
+  --color-sunk: var(--surface);
+  --color-ink: var(--text-primary);
+  --color-mute: var(--text-muted);
+  --color-line: var(--border);
+  --color-accent-ink: var(--accent-contrast);
   --color-accent-hover: var(--accent-hover);
-  --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
+
   --color-sage: var(--sage);
   --color-sage-soft: var(--sage-soft);
   --color-ochre: var(--ochre);
   --color-ochre-soft: var(--ochre-soft);
 
-  /* aliases, so older class names still resolve to the same palette */
-  --color-border: var(--line);
-  --color-text-primary: var(--ink);
-  --color-text-secondary: var(--mute);
-  --color-text-muted: var(--mute);
-  --color-bg-primary: var(--paper);
-  --color-bg-secondary: var(--card);
-  --color-bg-tertiary: var(--sunk);
+  --color-bg-primary: var(--bg);
+  --color-bg-secondary: var(--surface);
+  --color-bg-tertiary: var(--surface);
+  --color-text-secondary: var(--text-muted);
 
   --font-display: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
@@ -121,7 +145,8 @@ html {
 }
 
 body {
-  @apply bg-paper text-ink antialiased;
+  background-color: var(--bg);
+  color: var(--text-primary);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   transition: background-color 0.15s, color 0.15s;
 }
@@ -134,7 +159,7 @@ h3 {
 
 ::selection {
   background: var(--accent);
-  color: var(--accent-ink);
+  color: var(--accent-contrast);
 }
 
 :focus-visible {
@@ -166,50 +191,153 @@ textarea {
 }
 
 .card {
-  @apply rounded-lg border border-line bg-card;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
 }
 
 .input {
-  @apply w-full rounded-md border border-line bg-card px-3 py-2 text-sm text-ink outline-none transition placeholder:text-mute focus:border-accent;
+  width: 100%;
+  border-radius: 0.375rem;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.input::placeholder {
+  color: var(--text-muted);
+}
+.input:focus {
+  border-color: var(--accent);
 }
 
 .btn {
-  @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-accent-ink transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50;
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.375rem;
+  background-color: var(--accent);
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--accent-contrast);
+  transition: opacity 0.15s;
+}
+.btn:hover:not(:disabled) {
+  opacity: 0.85;
+}
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 .btn-quiet {
-  @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-line bg-card px-3 py-2 text-sm text-ink transition hover:bg-sunk disabled:cursor-not-allowed disabled:opacity-50;
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  transition: background-color 0.15s, opacity 0.15s;
+}
+.btn-quiet:hover:not(:disabled) {
+  opacity: 0.8;
+}
+.btn-quiet:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 .btn-danger {
-  @apply inline-flex items-center justify-center rounded-md border border-accent/40 px-3 py-1.5 text-xs font-medium text-accent transition hover:bg-accent-soft;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
+  border: 1px solid var(--border);
+  padding: 0.375rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  transition: background-color 0.15s;
+}
+.btn-danger:hover {
+  background-color: var(--border);
 }
 
 .chip {
-  @apply inline-flex items-center gap-1 rounded-full border border-line bg-card px-3 py-1 text-xs text-mute transition hover:border-mute hover:text-ink;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  transition: border-color 0.15s, color 0.15s;
+}
+.chip:hover {
+  border-color: var(--text-primary);
+  color: var(--text-primary);
 }
 
 .chip-on {
-  @apply border-accent bg-accent-soft text-accent hover:border-accent hover:text-accent;
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+}
+.chip-on:hover {
+  border-color: var(--accent);
+  color: var(--accent-contrast);
 }
 
 .label {
-  @apply mb-1 block text-xs font-medium text-mute;
+  margin-bottom: 0.25rem;
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-muted);
 }
 
 .notice-err {
-  @apply rounded-md border border-accent/30 bg-accent-soft px-3 py-2 text-sm text-accent;
+  border-radius: 0.375rem;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--text-primary);
 }
 
 .notice-ok {
-  @apply rounded-md border border-sage/30 bg-sage-soft px-3 py-2 text-sm text-sage;
+  border-radius: 0.375rem;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--text-primary);
 }
 
 .section-title {
-  @apply text-lg font-bold sm:text-xl;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+@media (min-width: 640px) {
+  .section-title {
+    font-size: 1.25rem;
+  }
 }
 
-/* Cover grid: as many columns as fit, 2 on a phone up to 8+ on a wide monitor */
+/* Cover grid */
 .poster-grid {
   display: grid;
   gap: 1.25rem 0.75rem;
@@ -227,7 +355,7 @@ textarea {
   }
 }
 
-/* Horizontal row of covers that scrolls sideways (hidden scrollbar, snaps to cards) */
+/* Horizontal poster row */
 .poster-row {
   display: flex;
   gap: 0.75rem;
@@ -261,11 +389,65 @@ textarea {
 }
 
 .skeleton {
-  @apply animate-pulse rounded-md bg-sunk;
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  border-radius: 0.375rem;
+  background-color: var(--border);
+}
+
+/* Vintage/Print components support */
+.btn-ink-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.625rem 1.25rem;
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+  border: 1px solid var(--border);
+  box-shadow: 2px 2px 0 var(--border);
+  transition: transform 0.1s, opacity 0.15s;
+}
+.btn-ink-primary:hover {
+  opacity: 0.85;
+}
+.btn-ink-primary:active {
+  transform: translateY(1px);
+}
+
+.btn-ink-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.625rem 1.25rem;
+  background-color: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  box-shadow: 2px 2px 0 var(--border);
+  transition: transform 0.1s, opacity 0.15s;
+}
+.btn-ink-secondary:hover {
+  opacity: 0.8;
+}
+.btn-ink-secondary:active {
+  transform: translateY(1px);
+}
+
+.print-skeleton {
+  background-color: var(--border);
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 /* Slim scrollbars */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--line) transparent;
+  scrollbar-color: var(--border) transparent;
 }

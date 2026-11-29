@@ -64,21 +64,21 @@ export default function Library() {
   return (
     <div className="w-full flex flex-col gap-6 select-none">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b-2 border-black">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b-2 border-[var(--border)]">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-3 h-3 bg-[#E8452C] border border-black shadow-[1px_1px_0_#000]" />
-            <h1 className="font-heading font-black text-2xl sm:text-3xl uppercase tracking-tight text-[#F2EDE4]">
+            <span className="w-3 h-3 bg-[var(--accent)] text-[var(--accent-contrast)] border border-[var(--border)] shadow-[1px_1px_0_var(--border)]" />
+            <h1 className="font-heading font-black text-2xl sm:text-3xl uppercase tracking-tight text-[var(--text-primary)]">
               PERSONAL ARCHIVE
             </h1>
           </div>
-          <p className="font-mono text-xs text-[#8A8F9C] mt-1">
+          <p className="font-mono text-xs text-[var(--text-muted)] mt-1">
             {loading ? 'SYNCING USER PLATES...' : `${items.length} TITLES IN VIEW`}
           </p>
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex items-center gap-1.5 p-1 bg-[#171921] border-2 border-black shadow-[2px_2px_0_#000]">
+        <div className="flex items-center gap-1.5 p-1 bg-[var(--surface)] border-2 border-[var(--border)] shadow-[1px_1px_0_var(--border)]">
           {TABS.map((t) => (
             <button
               key={t.id}
@@ -86,8 +86,8 @@ export default function Library() {
               onClick={() => handleTabSwitch(t.id)}
               className={`px-3 py-1.5 font-heading font-bold text-xs uppercase tracking-wider border-2 transition-all touch-target ${
                 activeTab === t.id
-                  ? 'bg-[#E8452C] text-[#F2EDE4] border-black shadow-[2px_2px_0_#000]'
-                  : 'text-[#8A8F9C] border-transparent hover:text-[#F2EDE4]'
+                  ? 'bg-[var(--accent)] text-[var(--accent-contrast)] text-[var(--text-primary)] border-[var(--border)] shadow-[1px_1px_0_var(--border)]'
+                  : 'text-[var(--text-muted)] border-transparent hover:text-[var(--text-primary)]'
               }`}
             >
               {t.label}
@@ -101,8 +101,8 @@ export default function Library() {
         {loading ? (
           <SkeletonCard count={6} />
         ) : error ? (
-          <div className="col-span-full py-16 text-center bg-[#171921] border-2 border-[#E8452C] p-6">
-            <p className="font-sans text-xs text-[#E8452C] mb-2">{error}</p>
+          <div className="col-span-full py-16 text-center bg-[var(--surface)] border-2 border-[var(--accent)] p-6">
+            <p className="font-sans text-xs text-[var(--accent)] mb-2">{error}</p>
             <Button variant="primary" size="sm" onClick={() => setPage(1)}>
               RETRY
             </Button>
@@ -126,7 +126,7 @@ export default function Library() {
                 {/* Cover (2:3 Aspect Ratio) */}
                 <Link
                   to={`/series/${encodeURIComponent(item.slug)}`}
-                  className="relative aspect-[2/3] w-full bg-[#0E0F13] border-b-2 border-black overflow-hidden block"
+                  className="relative aspect-[2/3] w-full bg-[var(--bg)] border-b-2 border-[var(--border)] overflow-hidden block"
                 >
                   {item.coverImageUrl ? (
                     <img
@@ -136,7 +136,7 @@ export default function Library() {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center font-mono text-xs text-[#8A8F9C]">
+                    <div className="w-full h-full flex items-center justify-center font-mono text-xs text-[var(--text-muted)]">
                       INK
                     </div>
                   )}
@@ -147,7 +147,7 @@ export default function Library() {
 
                   {item.lastChapterNumber !== null && (
                     <div className="absolute bottom-2 left-2">
-                      <span className="px-2 py-0.5 bg-black/90 text-[#3FB27F] font-mono text-[10px] font-bold border border-black shadow-[2px_2px_0_#000]">
+                      <span className="px-2 py-0.5 bg-black/90 text-[var(--text-primary)] font-mono text-[10px] font-bold border border-[var(--border)] shadow-[1px_1px_0_var(--border)]">
                         CH. {item.lastChapterNumber}
                       </span>
                     </div>
@@ -155,30 +155,30 @@ export default function Library() {
                 </Link>
 
                 {/* Progress Bar Strip */}
-                <div className="w-full bg-[#0E0F13] border-b border-black h-2 overflow-hidden">
+                <div className="w-full bg-[var(--bg)] border-b border-[var(--border)] h-2 overflow-hidden">
                   <div
-                    className="h-full bg-[#E8452C] transition-all duration-300"
+                    className="h-full bg-[var(--accent)] text-[var(--accent-contrast)] transition-all duration-300"
                     style={{ width: `${progressPercent || 10}%` }}
                     title={`${progressPercent}% completed`}
                   />
                 </div>
 
                 {/* Info & Resume Action */}
-                <div className="p-3 flex flex-col justify-between flex-1 bg-[#171921]">
+                <div className="p-3 flex flex-col justify-between flex-1 bg-[var(--surface)]">
                   <div>
-                    <h3 className="font-heading font-bold text-xs sm:text-sm text-[#F2EDE4] truncate hover:text-[#E8452C]">
+                    <h3 className="font-heading font-bold text-xs sm:text-sm text-[var(--text-primary)] truncate hover:text-[var(--accent)]">
                       <Link to={`/series/${encodeURIComponent(item.slug)}`}>
                         {item.title}
                       </Link>
                     </h3>
-                    <p className="font-mono text-[10px] text-[#8A8F9C] mt-1">
+                    <p className="font-mono text-[10px] text-[var(--text-muted)] mt-1">
                       {relativeRead ? `Read ${relativeRead}` : `${progressPercent}% Progress`}
                     </p>
                   </div>
 
                   <Link
                     to={`/series/${encodeURIComponent(item.slug)}/chapter/${resumeCh}`}
-                    className="mt-3 w-full py-1.5 bg-[#0E0F13] hover:bg-[#E8452C] text-[#F2EDE4] font-heading font-bold text-[11px] uppercase tracking-wider text-center border-2 border-black shadow-[2px_2px_0_#000] transition-colors touch-target flex items-center justify-center"
+                    className="mt-3 w-full py-1.5 bg-[var(--bg)] hover:bg-[var(--accent)] text-[var(--text-primary)] font-heading font-bold text-[11px] uppercase tracking-wider text-center border-2 border-[var(--border)] shadow-[1px_1px_0_var(--border)] transition-colors touch-target flex items-center justify-center"
                   >
                     RESUME CH. {resumeCh} →
                   </Link>
@@ -187,11 +187,11 @@ export default function Library() {
             )
           })
         ) : (
-          <div className="col-span-full py-20 text-center bg-[#171921] border-2 border-black p-8">
-            <p className="font-heading font-black text-lg text-[#F2EDE4] uppercase">
+          <div className="col-span-full py-20 text-center bg-[var(--surface)] border-2 border-[var(--border)] p-8">
+            <p className="font-heading font-black text-lg text-[var(--text-primary)] uppercase">
               YOUR {activeTab.toUpperCase()} SHELF IS EMPTY
             </p>
-            <p className="font-sans text-xs text-[#8A8F9C] mt-1 mb-4">
+            <p className="font-sans text-xs text-[var(--text-muted)] mt-1 mb-4">
               Explore the catalog to bookmark or begin reading your favorite serializations.
             </p>
             <Link to="/browse" className="btn-ink-primary">
@@ -212,7 +212,7 @@ export default function Library() {
           >
             ← PREV
           </Button>
-          <span className="font-mono text-xs text-[#8A8F9C]">
+          <span className="font-mono text-xs text-[var(--text-muted)]">
             PAGE {page} OF {totalPages}
           </span>
           <Button

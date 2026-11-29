@@ -8,16 +8,16 @@ export default function PopularWeeklyRow({ items = [] }) {
   return (
     <section aria-labelledby="popular-heading" className="w-full my-8">
       {/* Header */}
-      <div className="flex items-center justify-between pb-3 mb-4 border-b-2 border-black">
+      <div className="flex items-center justify-between pb-3 mb-4 border-b-2 border-[var(--border)]">
         <div className="flex items-center gap-2.5">
-          <span className="w-3 h-3 bg-[#E8B44A] border border-black shadow-[1px_1px_0_#000]" />
+          <span className="w-3 h-3 bg-[var(--surface)] border border-[var(--border)] shadow-[1px_1px_0_var(--border)]" />
           <h2
             id="popular-heading"
-            className="font-heading font-black text-xl sm:text-2xl uppercase tracking-tight text-[#F2EDE4]"
+            className="font-heading font-black text-xl sm:text-2xl uppercase tracking-tight text-[var(--text-primary)]"
           >
             POPULAR THIS WEEK
           </h2>
-          <span className="ml-2 font-mono text-xs text-[#8A8F9C] uppercase tracking-wider hidden sm:inline-block">
+          <span className="ml-2 font-mono text-xs text-[var(--text-muted)] uppercase tracking-wider hidden sm:inline-block">
             / READER RANKINGS
           </span>
         </div>
@@ -33,21 +33,21 @@ export default function PopularWeeklyRow({ items = [] }) {
             <Link
               key={manga.id}
               to={`/series/${encodeURIComponent(manga.slug)}`}
-              className="group flex items-center gap-3 p-2.5 bg-[#171921] border-2 border-black shadow-[3px_3px_0_#000] hover:border-[#E8452C] hover:translate-x-0.5 hover:-translate-y-0.5 transition-all"
+              className="group flex items-center gap-3 p-2.5 bg-[var(--surface)] border-2 border-[var(--border)] shadow-[2px_2px_0_var(--border)] hover:border-[var(--accent)] hover:translate-x-0.5 hover:-translate-y-0.5 transition-all"
             >
               {/* Rank indicator */}
               <div
-                className={`w-9 h-9 shrink-0 flex items-center justify-center font-heading font-black text-sm border-2 border-black shadow-[2px_2px_0_#000] ${
+                className={`w-9 h-9 shrink-0 flex items-center justify-center font-heading font-black text-sm border-2 border-[var(--border)] shadow-[1px_1px_0_var(--border)] ${
                   isTop3
-                    ? 'bg-[#E8B44A] text-[#0E0F13]'
-                    : 'bg-[#0E0F13] text-[#8A8F9C]'
+                    ? 'bg-[var(--surface)] text-[var(--bg)]'
+                    : 'bg-[var(--bg)] text-[var(--text-muted)]'
                 }`}
               >
                 {rank}
               </div>
 
               {/* Cover preview (2:3 aspect) */}
-              <div className="relative w-12 h-18 shrink-0 overflow-hidden bg-[#0E0F13] border border-black">
+              <div className="relative w-12 h-18 shrink-0 overflow-hidden bg-[var(--bg)] border border-[var(--border)]">
                 {manga.coverImageUrl ? (
                   <img
                     src={manga.coverImageUrl}
@@ -59,7 +59,7 @@ export default function PopularWeeklyRow({ items = [] }) {
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-[#0E0F13] text-[#8A8F9C] font-mono text-[9px]">
+                  <div className="w-full h-full flex items-center justify-center bg-[var(--bg)] text-[var(--text-muted)] font-mono text-[9px]">
                     INK
                   </div>
                 )}
@@ -67,14 +67,14 @@ export default function PopularWeeklyRow({ items = [] }) {
 
               {/* Title & metadata */}
               <div className="flex-1 min-w-0">
-                <h3 className="font-heading font-bold text-sm text-[#F2EDE4] truncate group-hover:text-[#E8452C] transition-colors">
+                <h3 className="font-heading font-bold text-sm text-[var(--text-primary)] truncate group-hover:text-[var(--accent)] transition-colors">
                   {manga.title}
                 </h3>
                 <div className="flex items-center gap-2 mt-1">
                   <SpineChip status={manga.status} className="scale-90 origin-left" />
                   {manga.followerCount > 0 && (
-                    <span className="font-mono text-[11px] text-[#8A8F9C] flex items-center gap-1">
-                      <span className="text-[#E8B44A]">★</span> {compactNumber(manga.followerCount)}
+                    <span className="font-mono text-[11px] text-[var(--text-muted)] flex items-center gap-1">
+                      <span className="text-[var(--text-muted)]">★</span> {compactNumber(manga.followerCount)}
                     </span>
                   )}
                 </div>

@@ -3,13 +3,13 @@ import { getMangaType } from '../../lib/format.js'
 export default function TypeBadge({ type, genres = [], isAdult = false, className = '' }) {
   const resolvedType = type || getMangaType(genres)
 
-  let badgeStyle = 'bg-[#171921] text-[#F2EDE4] border-[#000000]'
+  let badgeStyle = 'bg-[var(--surface)] text-[var(--text-primary)] border-[var(--border)]'
   if (resolvedType === 'MANHWA') {
-    badgeStyle = 'bg-[#171921] text-[#E8B44A] border-[#000000]'
+    badgeStyle = 'bg-[var(--surface)] text-[var(--text-muted)] border-[var(--border)]'
   } else if (resolvedType === 'MANHUA') {
-    badgeStyle = 'bg-[#171921] text-[#3FB27F] border-[#000000]'
+    badgeStyle = 'bg-[var(--surface)] text-[var(--text-primary)] border-[var(--border)]'
   } else {
-    badgeStyle = 'bg-[#E8452C] text-[#F2EDE4] border-[#000000]'
+    badgeStyle = 'bg-[var(--accent)] text-[var(--accent-contrast)] text-[var(--text-primary)] border-[var(--border)]'
   }
 
   return (
@@ -18,7 +18,7 @@ export default function TypeBadge({ type, genres = [], isAdult = false, classNam
         {resolvedType}
       </span>
       {isAdult && (
-        <span className="type-badge bg-[#B3261E] text-[#F2EDE4] border-[#000000]">
+        <span className="type-badge bg-[var(--surface)] text-[var(--text-primary)] border-[var(--border)]">
           18+
         </span>
       )}

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 
-const KEY = 'md-theme' // 'light' | 'dark'. Absent = follow the operating system.
+const KEY = 'theme' // 'light' | 'dark'
 const ThemeContext = createContext(null)
 
 const systemTheme = () =>
@@ -8,8 +8,11 @@ const systemTheme = () =>
 
 function apply(choice) {
   const root = document.documentElement
-  if (choice === 'light' || choice === 'dark') root.dataset.theme = choice
-  else delete root.dataset.theme
+  if (choice === 'light' || choice === 'dark') {
+    root.setAttribute('data-theme', choice)
+  } else {
+    root.removeAttribute('data-theme')
+  }
 }
 
 function readChoice() {
@@ -21,14 +24,17 @@ function readChoice() {
   }
 }
 
-// Called once from main.jsx before React renders, so the first paint already has the right theme
-export const initTheme = () => apply(readChoice())
+// Initialize theme immediately
+export const initTheme = () => {
+  const choice = readChoice()
+  const initial = choice ?? systemTheme()
+  apply(initial)
+}
 
 export function ThemeProvider({ children }) {
   const [choice, setChoice] = useState(readChoice)
   const [system, setSystem] = useState(systemTheme)
 
-  // keep in sync if the OS theme changes while we're following it
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)')
     const onChange = () => setSystem(systemTheme())
@@ -38,6 +44,10 @@ export function ThemeProvider({ children }) {
 
   const theme = choice ?? system
 
+  useEffect(() => {
+    apply(theme)
+  }, [theme])
+
   const toggle = useCallback(() => {
     const next = theme === 'dark' ? 'light' : 'dark'
     setChoice(next)
@@ -45,11 +55,11 @@ export function ThemeProvider({ children }) {
     try {
       localStorage.setItem(KEY, next)
     } catch {
-      /* storage blocked: the choice just won't persist */
+      /* storage blocked */
     }
   }, [theme])
 
-  const value = useMemo(() => ({ theme, toggle }), [theme, toggle])
+  const value = useMemo(() => ({ theme, toggle, setChoice }), [theme, toggle])
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
 }
 

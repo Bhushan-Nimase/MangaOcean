@@ -2,15 +2,25 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="MangaOcean — Read manga online for free. Follow your favourite titles, track progress, and discover new stories." />
-    <meta name="theme-color" content="#0E0F13" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet" />
-    <title>INKPANEL — Manga Print Reading Platform</title>
-    <script type="module" crossorigin src="/assets/index-x9Xf41ze.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-C-_eV7xH.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="MangaOcean — read manga online, follow your favourite titles and pick up where you left off." />
+    <meta name="color-scheme" content="light dark" />
+    <title>MangaOcean — Read manga online</title>
+    <!-- Prevent Flash of Unstyled Content (FOUC) -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('theme');
+          var prefDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = saved === 'light' || saved === 'dark' ? saved : (prefDark ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-C3P9h0hY.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-W51uZR33.css">
   </head>
   <body>
     <div id="root"></div>

@@ -87,6 +87,15 @@ const query = (params = {}) => {
 }
 
 export const api = {
+  import: {
+    search: (source, q) => request(`/api/import/search${query({ source, q })}`),
+    cover: (mangaId, url) => request('/api/import/cover', { method: 'POST', json: { mangaId, url } }),
+    bulkStart: (data) => request('/api/import/bulk/start', { method: 'POST', json: data }),
+    bulkStop: () => request('/api/import/bulk/stop', { method: 'POST' }),
+    bulkStatus: () => request('/api/import/bulk/status'),
+    bulkReset: () => request('/api/import/bulk/reset', { method: 'POST' }),
+    health: () => request('/api/import/mangadex/health'),
+  },
   home: async () => {
     try {
       return await request('/api/home')

@@ -110,15 +110,15 @@ export default function Browse() {
   return (
     <div className="w-full flex flex-col gap-6 select-none">
       {/* Page Title & Active Summary */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b-2 border-black">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b-2 border-[var(--border)]">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-3 h-3 bg-[#E8452C] border border-black shadow-[1px_1px_0_#000]" />
-            <h1 className="font-heading font-black text-2xl sm:text-3xl uppercase tracking-tight text-[#F2EDE4]">
+            <span className="w-3 h-3 bg-[var(--accent)] text-[var(--accent-contrast)] border border-[var(--border)] shadow-[1px_1px_0_var(--border)]" />
+            <h1 className="font-heading font-black text-2xl sm:text-3xl uppercase tracking-tight text-[var(--text-primary)]">
               CATALOG ARCHIVE
             </h1>
           </div>
-          <p className="font-mono text-xs text-[#8A8F9C] mt-1">
+          <p className="font-mono text-xs text-[var(--text-muted)] mt-1">
             {loading ? 'CATALOGING DISPATCHES...' : `${totalCount} TITLES INDEXED`}
           </p>
         </div>
@@ -129,17 +129,17 @@ export default function Browse() {
           <button
             type="button"
             onClick={() => setFilterDrawerOpen((v) => !v)}
-            className="lg:hidden flex items-center gap-1.5 px-3 py-2 bg-[#171921] hover:bg-[#1E2230] text-[#F2EDE4] font-heading font-bold text-xs uppercase border-2 border-black shadow-[2px_2px_0_#000] touch-target"
+            className="lg:hidden flex items-center gap-1.5 px-3 py-2 bg-[var(--surface)] hover:bg-[var(--surface)] text-[var(--text-primary)] font-heading font-bold text-xs uppercase border-2 border-[var(--border)] shadow-[1px_1px_0_var(--border)] touch-target"
           >
             <span>FILTERS</span>
             {(selectedGenre || selectedStatus || selectedType) && (
-              <span className="w-2 h-2 rounded-full bg-[#E8452C]" />
+              <span className="w-2 h-2 rounded-full bg-[var(--accent)] text-[var(--accent-contrast)]" />
             )}
           </button>
 
           {/* Sort Dropdown */}
-          <div className="flex items-center bg-[#171921] border-2 border-black shadow-[2px_2px_0_#000] px-2 py-1">
-            <span className="font-mono text-[10px] text-[#8A8F9C] uppercase mr-1.5 hidden sm:inline">
+          <div className="flex items-center bg-[var(--surface)] border-2 border-[var(--border)] shadow-[1px_1px_0_var(--border)] px-2 py-1">
+            <span className="font-mono text-[10px] text-[var(--text-muted)] uppercase mr-1.5 hidden sm:inline">
               SORT:
             </span>
             <select
@@ -149,10 +149,10 @@ export default function Browse() {
                 setPage(1)
               }}
               aria-label="Sort manga order"
-              className="bg-transparent text-[#F2EDE4] font-mono text-xs uppercase focus:outline-none cursor-pointer"
+              className="bg-transparent text-[var(--text-primary)] font-mono text-xs uppercase focus:outline-none cursor-pointer"
             >
               {SORTS.map((s) => (
-                <option key={s.id} value={s.id} className="bg-[#171921] text-[#F2EDE4]">
+                <option key={s.id} value={s.id} className="bg-[var(--surface)] text-[var(--text-primary)]">
                   {s.label}
                 </option>
               ))}
@@ -172,16 +172,16 @@ export default function Browse() {
             filterDrawerOpen ? 'fixed inset-0 z-50 p-4 bg-black/80 flex items-center justify-center' : 'hidden lg:block'
           } lg:relative lg:inset-auto lg:p-0 lg:bg-transparent lg:w-60 shrink-0`}
         >
-          <div className="bg-[#171921] border-2 border-black shadow-[4px_4px_0_#000] p-4 flex flex-col gap-5 w-full max-w-sm max-h-[85vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-2 border-b-2 border-black">
-              <span className="font-heading font-black text-sm uppercase tracking-wider text-[#F2EDE4]">
+          <div className="bg-[var(--surface)] border-2 border-[var(--border)] shadow-[2px_2px_0_var(--border)] p-4 flex flex-col gap-5 w-full max-w-sm max-h-[85vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-2 border-b-2 border-[var(--border)]">
+              <span className="font-heading font-black text-sm uppercase tracking-wider text-[var(--text-primary)]">
                 REFINE CATALOG
               </span>
               {filterDrawerOpen && (
                 <button
                   type="button"
                   onClick={() => setFilterDrawerOpen(false)}
-                  className="w-8 h-8 flex items-center justify-center bg-[#0E0F13] text-[#F2EDE4] font-mono text-xs border border-black"
+                  className="w-8 h-8 flex items-center justify-center bg-[var(--bg)] text-[var(--text-primary)] font-mono text-xs border border-[var(--border)]"
                 >
                   ✕
                 </button>
@@ -190,15 +190,15 @@ export default function Browse() {
 
             {/* Type Filter */}
             <div>
-              <span className="font-mono text-xs text-[#8A8F9C] font-bold uppercase block mb-2">
+              <span className="font-mono text-xs text-[var(--text-muted)] font-bold uppercase block mb-2">
                 PUBLICATION TYPE
               </span>
               <div className="flex flex-wrap gap-1.5">
                 <button
                   type="button"
                   onClick={() => setSelectedType('')}
-                  className={`px-2.5 py-1 text-xs font-mono font-bold uppercase border border-black ${
-                    !selectedType ? 'bg-[#E8452C] text-[#F2EDE4]' : 'bg-[#0E0F13] text-[#8A8F9C] hover:text-[#F2EDE4]'
+                  className={`px-2.5 py-1 text-xs font-mono font-bold uppercase border border-[var(--border)] ${
+                    !selectedType ? 'bg-[var(--accent)] text-[var(--accent-contrast)] text-[var(--text-primary)]' : 'bg-[var(--bg)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   ALL
@@ -208,10 +208,10 @@ export default function Browse() {
                     key={t}
                     type="button"
                     onClick={() => setSelectedType(t === selectedType ? '' : t)}
-                    className={`px-2.5 py-1 text-xs font-mono font-bold uppercase border border-black ${
+                    className={`px-2.5 py-1 text-xs font-mono font-bold uppercase border border-[var(--border)] ${
                       selectedType === t
-                        ? 'bg-[#E8452C] text-[#F2EDE4]'
-                        : 'bg-[#0E0F13] text-[#8A8F9C] hover:text-[#F2EDE4]'
+                        ? 'bg-[var(--accent)] text-[var(--accent-contrast)] text-[var(--text-primary)]'
+                        : 'bg-[var(--bg)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {t}
@@ -222,7 +222,7 @@ export default function Browse() {
 
             {/* Status Filter */}
             <div>
-              <span className="font-mono text-xs text-[#8A8F9C] font-bold uppercase block mb-2">
+              <span className="font-mono text-xs text-[var(--text-muted)] font-bold uppercase block mb-2">
                 SERIALIZATION STATUS
               </span>
               <div className="flex flex-col gap-1">
@@ -230,7 +230,7 @@ export default function Browse() {
                   type="button"
                   onClick={() => setSelectedStatus('')}
                   className={`text-left px-2 py-1 text-xs font-mono uppercase border border-transparent ${
-                    !selectedStatus ? 'bg-[#0E0F13] text-[#3FB27F] font-bold' : 'text-[#8A8F9C] hover:text-[#F2EDE4]'
+                    !selectedStatus ? 'bg-[var(--bg)] text-[var(--text-primary)] font-bold' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   ● ALL STATUSES
@@ -242,8 +242,8 @@ export default function Browse() {
                     onClick={() => setSelectedStatus(st === selectedStatus ? '' : st)}
                     className={`text-left px-2 py-1 text-xs font-mono uppercase border border-transparent ${
                       selectedStatus === st
-                        ? 'bg-[#0E0F13] text-[#3FB27F] font-bold'
-                        : 'text-[#8A8F9C] hover:text-[#F2EDE4]'
+                        ? 'bg-[var(--bg)] text-[var(--text-primary)] font-bold'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     ● {st}
@@ -254,15 +254,15 @@ export default function Browse() {
 
             {/* Genre Filter */}
             <div>
-              <span className="font-mono text-xs text-[#8A8F9C] font-bold uppercase block mb-2">
+              <span className="font-mono text-xs text-[var(--text-muted)] font-bold uppercase block mb-2">
                 GENRES
               </span>
               <div className="flex flex-wrap gap-1 max-h-48 overflow-y-auto pr-1">
                 <button
                   type="button"
                   onClick={() => setSelectedGenre('')}
-                  className={`px-2 py-0.5 text-xs font-mono uppercase border border-black ${
-                    !selectedGenre ? 'bg-[#E8452C] text-[#F2EDE4]' : 'bg-[#0E0F13] text-[#8A8F9C] hover:text-[#F2EDE4]'
+                  className={`px-2 py-0.5 text-xs font-mono uppercase border border-[var(--border)] ${
+                    !selectedGenre ? 'bg-[var(--accent)] text-[var(--accent-contrast)] text-[var(--text-primary)]' : 'bg-[var(--bg)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   ALL
@@ -272,10 +272,10 @@ export default function Browse() {
                     key={g.id || g.slug}
                     type="button"
                     onClick={() => setSelectedGenre(g.slug === selectedGenre ? '' : g.slug)}
-                    className={`px-2 py-0.5 text-xs font-mono uppercase border border-black ${
+                    className={`px-2 py-0.5 text-xs font-mono uppercase border border-[var(--border)] ${
                       selectedGenre === g.slug
-                        ? 'bg-[#E8452C] text-[#F2EDE4]'
-                        : 'bg-[#0E0F13] text-[#8A8F9C] hover:text-[#F2EDE4]'
+                        ? 'bg-[var(--accent)] text-[var(--accent-contrast)] text-[var(--text-primary)]'
+                        : 'bg-[var(--bg)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {g.name}
@@ -289,7 +289,7 @@ export default function Browse() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="w-full py-2 bg-[#0E0F13] hover:bg-[#E8452C] text-[#F2EDE4] font-heading font-bold text-xs uppercase border-2 border-black shadow-[2px_2px_0_#000] transition-colors"
+                className="w-full py-2 bg-[var(--bg)] hover:bg-[var(--accent)] text-[var(--text-primary)] font-heading font-bold text-xs uppercase border-2 border-[var(--border)] shadow-[1px_1px_0_var(--border)] transition-colors"
               >
                 RESET ALL FILTERS
               </button>
@@ -303,28 +303,28 @@ export default function Browse() {
         <div className="flex-1 min-w-0">
           {/* Active Filter Chips */}
           {hasActiveFilters && (
-            <div className="flex items-center gap-2 flex-wrap mb-4 pb-2 border-b border-[#1E2230]">
-              <span className="font-mono text-xs text-[#8A8F9C] uppercase">ACTIVE:</span>
+            <div className="flex items-center gap-2 flex-wrap mb-4 pb-2 border-b border-[var(--border)]">
+              <span className="font-mono text-xs text-[var(--text-muted)] uppercase">ACTIVE:</span>
               {selectedType && (
-                <span className="px-2 py-0.5 bg-[#E8452C] text-[#F2EDE4] font-mono text-[11px] font-bold border border-black flex items-center gap-1">
+                <span className="px-2 py-0.5 bg-[var(--accent)] text-[var(--accent-contrast)] text-[var(--text-primary)] font-mono text-[11px] font-bold border border-[var(--border)] flex items-center gap-1">
                   TYPE: {selectedType}
                   <button type="button" onClick={() => setSelectedType('')}>✕</button>
                 </span>
               )}
               {selectedStatus && (
-                <span className="px-2 py-0.5 bg-[#3FB27F] text-[#0E0F13] font-mono text-[11px] font-bold border border-black flex items-center gap-1">
+                <span className="px-2 py-0.5 bg-[var(--surface)] text-[var(--bg)] font-mono text-[11px] font-bold border border-[var(--border)] flex items-center gap-1">
                   STATUS: {selectedStatus}
                   <button type="button" onClick={() => setSelectedStatus('')}>✕</button>
                 </span>
               )}
               {selectedGenre && (
-                <span className="px-2 py-0.5 bg-[#E8B44A] text-[#0E0F13] font-mono text-[11px] font-bold border border-black flex items-center gap-1">
+                <span className="px-2 py-0.5 bg-[var(--surface)] text-[var(--bg)] font-mono text-[11px] font-bold border border-[var(--border)] flex items-center gap-1">
                   GENRE: {selectedGenre.toUpperCase()}
                   <button type="button" onClick={() => setSelectedGenre('')}>✕</button>
                 </span>
               )}
               {search && (
-                <span className="px-2 py-0.5 bg-[#171921] text-[#F2EDE4] font-mono text-[11px] font-bold border border-black flex items-center gap-1">
+                <span className="px-2 py-0.5 bg-[var(--surface)] text-[var(--text-primary)] font-mono text-[11px] font-bold border border-[var(--border)] flex items-center gap-1">
                   QUERY: "{search}"
                   <button type="button" onClick={() => setSearch('')}>✕</button>
                 </span>
@@ -339,11 +339,11 @@ export default function Browse() {
             ) : mangaList.length > 0 ? (
               mangaList.map((m) => <Card key={m.id} manga={m} />)
             ) : (
-              <div className="col-span-full py-20 text-center bg-[#171921] border-2 border-black shadow-[4px_4px_0_#000] p-8">
-                <p className="font-heading font-black text-lg text-[#F2EDE4] uppercase">
+              <div className="col-span-full py-20 text-center bg-[var(--surface)] border-2 border-[var(--border)] shadow-[2px_2px_0_var(--border)] p-8">
+                <p className="font-heading font-black text-lg text-[var(--text-primary)] uppercase">
                   NO TITLES MATCH YOUR QUERY
                 </p>
-                <p className="font-sans text-xs text-[#8A8F9C] mt-1 mb-4">
+                <p className="font-sans text-xs text-[var(--text-muted)] mt-1 mb-4">
                   Try clearing some filter criteria or adjusting your search keywords.
                 </p>
                 <Button variant="primary" size="sm" onClick={resetFilters}>
@@ -364,8 +364,8 @@ export default function Browse() {
               >
                 ← PREV
               </Button>
-              <span className="font-mono text-xs text-[#8A8F9C]">
-                PAGE <span className="text-[#F2EDE4] font-bold">{page}</span> OF {totalPages}
+              <span className="font-mono text-xs text-[var(--text-muted)]">
+                PAGE <span className="text-[var(--text-primary)] font-bold">{page}</span> OF {totalPages}
               </span>
               <Button
                 variant="secondary"

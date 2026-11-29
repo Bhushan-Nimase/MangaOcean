@@ -16,30 +16,30 @@ export default function ToastContainer() {
         const isWarning = item.type === 'warning'
 
         const borderColor = isError
-          ? 'border-[#E8452C]'
+          ? 'border-[var(--accent)]'
           : isSuccess
-            ? 'border-[#3FB27F]'
+            ? 'border-[var(--accent)]'
             : isWarning
-              ? 'border-[#E8B44A]'
-              : 'border-[#1E2230]'
+              ? 'border-[var(--border)]'
+              : 'border-[var(--border)]'
 
         const accentBar = isError
-          ? 'bg-[#E8452C]'
+          ? 'bg-[var(--accent)] text-[var(--accent-contrast)]'
           : isSuccess
-            ? 'bg-[#3FB27F]'
+            ? 'bg-[var(--surface)]'
             : isWarning
-              ? 'bg-[#E8B44A]'
-              : 'bg-[#F2EDE4]'
+              ? 'bg-[var(--surface)]'
+              : 'bg-[var(--text-primary)]'
 
         return (
           <div
             key={item.id}
             role="status"
-            className={`pointer-events-auto flex items-start gap-3 p-3 bg-[#171921] text-[#F2EDE4] border-2 ${borderColor} shadow-[4px_4px_0_#000] font-sans text-sm animate-in fade-in slide-in-from-bottom-2 duration-150`}
+            className={`pointer-events-auto flex items-start gap-3 p-3 bg-[var(--surface)] text-[var(--text-primary)] border-2 ${borderColor} shadow-[2px_2px_0_var(--border)] font-sans text-sm animate-in fade-in slide-in-from-bottom-2 duration-150`}
           >
             <span className={`w-1.5 self-stretch shrink-0 ${accentBar}`} />
             <div className="flex-1 min-w-0">
-              <div className="font-mono text-[10px] uppercase font-bold tracking-wider text-[#8A8F9C] mb-0.5">
+              <div className="font-mono text-[10px] uppercase font-bold tracking-wider text-[var(--text-muted)] mb-0.5">
                 {item.type}
               </div>
               <p className="text-xs sm:text-sm font-medium leading-snug break-words">
@@ -49,7 +49,7 @@ export default function ToastContainer() {
             <button
               type="button"
               onClick={() => removeToast(item.id)}
-              className="shrink-0 text-[#8A8F9C] hover:text-[#F2EDE4] text-xs font-mono px-1 py-0.5 border border-transparent hover:border-[#8A8F9C]"
+              className="shrink-0 text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs font-mono px-1 py-0.5 border border-transparent hover:border-[var(--text-muted)]"
               aria-label="Dismiss notification"
             >
               ✕

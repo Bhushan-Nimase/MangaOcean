@@ -1,25 +1,25 @@
 export default function SpineChip({ status, className = '' }) {
   const norm = String(status || '').toLowerCase()
 
-  let colorClasses = 'bg-[#1E2230] text-[#F2EDE4] border-[#000000]'
-  let dotColor = 'bg-[#3FB27F]'
+  let colorClasses = 'bg-[var(--surface)] text-[var(--text-primary)] border-[var(--border)]'
+  let dotColor = 'bg-[var(--surface)]'
   let label = status || 'Ongoing'
 
   if (norm === 'ongoing' || norm === '0') {
-    colorClasses = 'bg-[#171921] text-[#3FB27F] border-[#000000]'
-    dotColor = 'bg-[#3FB27F]'
+    colorClasses = 'bg-[var(--surface)] text-[var(--text-primary)] border-[var(--border)]'
+    dotColor = 'bg-[var(--surface)]'
     label = 'ONGOING'
   } else if (norm === 'completed' || norm === '1') {
-    colorClasses = 'bg-[#171921] text-[#F2EDE4] border-[#000000]'
-    dotColor = 'bg-[#F2EDE4]'
+    colorClasses = 'bg-[var(--surface)] text-[var(--text-primary)] border-[var(--border)]'
+    dotColor = 'bg-[var(--text-primary)]'
     label = 'COMPLETED'
   } else if (norm === 'hiatus' || norm === '2') {
-    colorClasses = 'bg-[#171921] text-[#E8B44A] border-[#000000]'
-    dotColor = 'bg-[#E8B44A]'
+    colorClasses = 'bg-[var(--surface)] text-[var(--text-muted)] border-[var(--border)]'
+    dotColor = 'bg-[var(--surface)]'
     label = 'HIATUS'
   } else if (norm === 'cancelled' || norm === '3') {
-    colorClasses = 'bg-[#171921] text-[#E8452C] border-[#000000]'
-    dotColor = 'bg-[#E8452C]'
+    colorClasses = 'bg-[var(--surface)] text-[var(--accent)] border-[var(--border)]'
+    dotColor = 'bg-[var(--accent)] text-[var(--accent-contrast)]'
     label = 'CANCELLED'
   }
 

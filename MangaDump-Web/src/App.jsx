@@ -17,11 +17,11 @@ const NotFound = lazy(() => import('./pages/NotFound.jsx'))
 function PageFallback() {
   return (
     <div className="w-full py-16 flex justify-center items-center">
-      <div className="w-full max-w-sm p-6 bg-[#171921] border-2 border-black shadow-[4px_4px_0_#000] text-center">
-        <div className="w-8 h-8 mx-auto mb-3 bg-[#E8452C] text-[#F2EDE4] font-heading font-black text-sm flex items-center justify-center border-2 border-black animate-pulse">
+      <div className="w-full max-w-sm p-6 bg-[var(--surface)] border-2 border-[var(--border)] shadow-[2px_2px_0_var(--border)] text-center">
+        <div className="w-8 h-8 mx-auto mb-3 bg-[var(--accent)] text-[var(--accent-contrast)] text-[var(--text-primary)] font-heading font-black text-sm flex items-center justify-center border-2 border-[var(--border)] animate-pulse">
           印
         </div>
-        <p className="font-mono text-xs uppercase tracking-wider text-[#8A8F9C]">
+        <p className="font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">
           LOADING PLATE...
         </p>
       </div>

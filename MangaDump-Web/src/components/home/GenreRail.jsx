@@ -7,14 +7,14 @@ export default function GenreRail({ genres = [], activeGenre = null }) {
     <div className="w-full my-6">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 bg-[#E8452C]" />
-          <h2 className="font-heading font-extrabold text-sm uppercase tracking-wider text-[#F2EDE4]">
+          <span className="w-2.5 h-2.5 bg-[var(--accent)] text-[var(--accent-contrast)]" />
+          <h2 className="font-heading font-extrabold text-sm uppercase tracking-wider text-[var(--text-primary)]">
             GENRE ARCHIVES
           </h2>
         </div>
         <Link
           to="/browse"
-          className="text-xs font-mono font-semibold text-[#8A8F9C] hover:text-[#E8452C] transition-colors"
+          className="text-xs font-mono font-semibold text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors"
         >
           ALL CATEGORIES →
         </Link>
@@ -24,10 +24,10 @@ export default function GenreRail({ genres = [], activeGenre = null }) {
       <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none no-scrollbar">
         <Link
           to="/browse"
-          className={`shrink-0 px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider border-2 border-black shadow-[2px_2px_0_#000] transition-transform active:translate-y-0.5 ${
+          className={`shrink-0 px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider border-2 border-[var(--border)] shadow-[1px_1px_0_var(--border)] transition-transform active:translate-y-0.5 ${
             !activeGenre
-              ? 'bg-[#E8452C] text-[#F2EDE4]'
-              : 'bg-[#171921] text-[#8A8F9C] hover:text-[#F2EDE4] hover:bg-[#1E2230]'
+              ? 'bg-[var(--accent)] text-[var(--accent-contrast)] text-[var(--text-primary)]'
+              : 'bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface)]'
           }`}
         >
           ALL
@@ -38,10 +38,10 @@ export default function GenreRail({ genres = [], activeGenre = null }) {
             <Link
               key={g.id || g.slug}
               to={`/browse?genre=${encodeURIComponent(g.slug)}`}
-              className={`shrink-0 px-3 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider border-2 border-black shadow-[2px_2px_0_#000] transition-transform active:translate-y-0.5 ${
+              className={`shrink-0 px-3 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider border-2 border-[var(--border)] shadow-[1px_1px_0_var(--border)] transition-transform active:translate-y-0.5 ${
                 isActive
-                  ? 'bg-[#E8452C] text-[#F2EDE4]'
-                  : 'bg-[#171921] text-[#8A8F9C] hover:text-[#F2EDE4] hover:bg-[#1E2230]'
+                  ? 'bg-[var(--accent)] text-[var(--accent-contrast)] text-[var(--text-primary)]'
+                  : 'bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface)]'
               }`}
             >
               {g.name}

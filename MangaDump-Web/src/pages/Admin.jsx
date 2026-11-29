@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../lib/api'
+import ImportPanel from '../components/ImportPanel.jsx'
 
 const STATUSES = ['Ongoing', 'Completed', 'Hiatus', 'Cancelled']
 const emptyForm = { title: '', author: '', artist: '', status: 'Ongoing', releaseYear: '', description: '', genreIds: [] }
@@ -54,6 +55,7 @@ function MangaTab({ flash }) {
   const [cover, setCover] = useState(null)
   const [fileKey, setFileKey] = useState(0) // changing it clears the file input
   const [busy, setBusy] = useState(false)
+  const [imported, setImported] = useState(null) // { coverUrl, source } from an autofill result
 
   const load = useCallback(() => api.manga.list({ pageSize: 100 }).then((r) => setList(r.items)), [])
 
@@ -73,7 +75,32 @@ function MangaTab({ flash }) {
     setForm(emptyForm)
     setEditing(null)
     setCover(null)
+    setImported(null)
     setFileKey((k) => k + 1)
+  }
+
+  // Fill the form from a search result. Genres are matched by name against the ones you already have.
+  const applyImport = (c) => {
+    const have = (n) => genres.find((g) => g.name.toLowerCase() === n.toLowerCase())
+    const skipped = c.genres.filter((n) => !have(n))
+    setForm({
+      title: c.title,
+      author: c.author ?? '',
+      artist: c.artist ?? '',
+      status: c.status,
+      releaseYear: c.year ?? '',
+      description: c.description ?? '',
+      genreIds: c.genres.map(have).filter(Boolean).map((g) => g.id),
+    })
+    setImported({ coverUrl: c.coverUrl, source: c.source })
+    setCover(null)
+    setFileKey((k) => k + 1)
+    flash(
+      'ok',
+      `Filled from ${c.source === 'mangadex' ? 'MangaDex' : 'AniList'} — review it, then save.` +
+        (skipped.length ? ` Genres not in your list: ${skipped.join(', ')}.` : ''),
+    )
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const startEdit = async (m) => {
@@ -107,8 +134,16 @@ function MangaTab({ flash }) {
         description: form.description || null,
       }
       const saved = editing ? await api.manga.update(editing.id, payload) : await api.manga.create(payload)
+      let coverNote = ''
       if (cover) await api.manga.uploadCover(saved.id, cover)
-      flash('ok', editing ? `Updated "${saved.title}"` : `Created "${saved.title}"`)
+      else if (imported?.coverUrl) {
+        try {
+          await api.import.cover(saved.id, imported.coverUrl)
+        } catch (err) {
+          coverNote = ` (cover not imported: ${err.message})`
+        }
+      }
+      flash('ok', (editing ? `Updated "${saved.title}"` : `Created "${saved.title}"`) + coverNote)
       reset()
       await load()
     } catch (err) {
@@ -132,6 +167,9 @@ function MangaTab({ flash }) {
 
   return (
     <div className="grid gap-10 lg:grid-cols-2">
+      <div className="space-y-6">
+      <ImportPanel onPick={applyImport} onImportSuccess={load} />
+
       <form onSubmit={submit} className="card space-y-3 p-5">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-xl font-bold">{editing ? `Edit “${editing.title}”` : 'Add manga'}</h2>
@@ -192,12 +230,21 @@ function MangaTab({ flash }) {
             onChange={(e) => setCover(e.target.files[0] ?? null)}
             className="text-sm text-text-muted"
           />
+          {imported?.coverUrl && !cover && (
+            <p className="mt-1 text-xs text-mute">
+              The cover from {imported.source === 'mangadex' ? 'MangaDex' : 'AniList'} is downloaded when you save.{' '}
+              <button type="button" className="text-accent hover:underline" onClick={() => setImported(null)}>
+                Don't use it
+              </button>
+            </p>
+          )}
         </div>
 
         <button className="btn" disabled={busy}>
           {busy ? 'Saving…' : editing ? 'Save changes' : 'Create manga'}
         </button>
       </form>
+      </div>
 
       <div>
         <h2 className="mb-3 font-display text-xl font-bold">All manga ({list.length})</h2>

@@ -295,12 +295,12 @@ export default function Reader() {
 
   if (loading) {
     return (
-      <div className="fixed inset-0 z-50 h-[100dvh] w-screen bg-[#0E0F13] flex items-center justify-center p-4">
-        <div className="p-6 bg-[#171921] border-2 border-black shadow-[4px_4px_0_#000] text-center max-w-sm w-full">
-          <div className="w-8 h-8 mx-auto mb-3 bg-[#E8452C] text-[#F2EDE4] font-heading font-black text-sm flex items-center justify-center border-2 border-black animate-spin">
+      <div className="fixed inset-0 z-50 h-[100dvh] w-screen bg-[var(--bg)] flex items-center justify-center p-4">
+        <div className="p-6 bg-[var(--surface)] border-2 border-[var(--border)] shadow-[2px_2px_0_var(--border)] text-center max-w-sm w-full">
+          <div className="w-8 h-8 mx-auto mb-3 bg-[var(--accent)] text-[var(--accent-contrast)] text-[var(--text-primary)] font-heading font-black text-sm flex items-center justify-center border-2 border-[var(--border)] animate-spin">
             印
           </div>
-          <p className="font-heading font-bold text-xs uppercase text-[#F2EDE4]">
+          <p className="font-heading font-bold text-xs uppercase text-[var(--text-primary)]">
             MOUNTING CHAPTER PLATES...
           </p>
         </div>
@@ -310,12 +310,12 @@ export default function Reader() {
 
   if (error || !chapter) {
     return (
-      <div className="fixed inset-0 z-50 h-[100dvh] w-screen bg-[#0E0F13] flex items-center justify-center p-4">
-        <div className="p-6 bg-[#171921] border-2 border-[#E8452C] shadow-[4px_4px_0_#000] text-center max-w-sm w-full">
-          <h2 className="font-heading font-bold text-base uppercase text-[#E8452C] mb-2">
+      <div className="fixed inset-0 z-50 h-[100dvh] w-screen bg-[var(--bg)] flex items-center justify-center p-4">
+        <div className="p-6 bg-[var(--surface)] border-2 border-[var(--accent)] shadow-[2px_2px_0_var(--border)] text-center max-w-sm w-full">
+          <h2 className="font-heading font-bold text-base uppercase text-[var(--accent)] mb-2">
             PRESS ERROR
           </h2>
-          <p className="font-sans text-xs text-[#8A8F9C] mb-4">{error}</p>
+          <p className="font-sans text-xs text-[var(--text-muted)] mb-4">{error}</p>
           <Link to={`/series/${encodeURIComponent(slug)}`} className="btn-ink-primary">
             RETURN TO DOSSIER
           </Link>
@@ -327,28 +327,28 @@ export default function Reader() {
   const currentSinglePage = pages[currentPage - 1] || pages[0]
 
   return (
-    <div className="fixed inset-0 z-50 h-[100dvh] max-h-[100dvh] w-screen overflow-hidden bg-[#0E0F13] text-[#F2EDE4] select-none flex flex-col">
+    <div className="fixed inset-0 z-50 h-[100dvh] max-h-[100dvh] w-screen overflow-hidden bg-[var(--bg)] text-[var(--text-primary)] select-none flex flex-col">
       {/* ====================================================================
           1. AUTO-HIDING TOP CONTROL BAR
           ==================================================================== */}
       {showChrome && (
         <header
           role="toolbar"
-          className="absolute top-0 inset-x-0 z-40 bg-[#0E0F13]/95 border-b-2 border-black pt-safe px-3 sm:px-6 backdrop-blur-md"
+          className="absolute top-0 inset-x-0 z-40 bg-[var(--bg)]/95 border-b-2 border-[var(--border)] pt-safe px-3 sm:px-6 backdrop-blur-md"
         >
           <div className="flex items-center justify-between h-14 max-w-7xl mx-auto gap-2">
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <Link
                 to={`/series/${encodeURIComponent(slug)}`}
-                className="px-2.5 py-1.5 bg-[#171921] hover:bg-[#E8452C] text-[#F2EDE4] font-heading font-bold text-xs uppercase border-2 border-black shadow-[2px_2px_0_#000] touch-target"
+                className="px-2.5 py-1.5 bg-[var(--surface)] hover:bg-[var(--accent)] text-[var(--text-primary)] font-heading font-bold text-xs uppercase border-2 border-[var(--border)] shadow-[1px_1px_0_var(--border)] touch-target"
               >
                 ← BACK
               </Link>
               <div className="flex flex-col min-w-0">
-                <span className="font-heading font-bold text-xs sm:text-sm text-[#F2EDE4] truncate max-w-[140px] sm:max-w-xs">
+                <span className="font-heading font-bold text-xs sm:text-sm text-[var(--text-primary)] truncate max-w-[140px] sm:max-w-xs">
                   {chapter.mangaTitle}
                 </span>
-                <span className="font-mono text-[10px] text-[#8A8F9C]">
+                <span className="font-mono text-[10px] text-[var(--text-muted)]">
                   CH. {chapter.number} {chapter.title ? `— ${chapter.title}` : ''}
                 </span>
               </div>
@@ -359,7 +359,7 @@ export default function Reader() {
               <button
                 type="button"
                 onClick={toggleMode}
-                className="px-2.5 py-1.5 bg-[#171921] hover:bg-[#1E2230] text-[#F2EDE4] font-mono text-xs font-bold uppercase border-2 border-black shadow-[2px_2px_0_#000] touch-target"
+                className="px-2.5 py-1.5 bg-[var(--surface)] hover:bg-[var(--surface)] text-[var(--text-primary)] font-mono text-xs font-bold uppercase border-2 border-[var(--border)] shadow-[1px_1px_0_var(--border)] touch-target"
                 title="Toggle Reading Mode (M)"
               >
                 {mode === 'webtoon' ? '📜 STRIP' : '📄 SINGLE'}
@@ -370,7 +370,7 @@ export default function Reader() {
                 <button
                   type="button"
                   onClick={cycleFit}
-                  className="hidden sm:flex px-2.5 py-1.5 bg-[#171921] text-[#8A8F9C] font-mono text-xs border-2 border-black touch-target"
+                  className="hidden sm:flex px-2.5 py-1.5 bg-[var(--surface)] text-[var(--text-muted)] font-mono text-xs border-2 border-[var(--border)] touch-target"
                   title="Cycle view width"
                 >
                   {fit.toUpperCase()}
@@ -381,7 +381,7 @@ export default function Reader() {
               <button
                 type="button"
                 onClick={toggleFullscreen}
-                className="hidden sm:flex px-2.5 py-1.5 bg-[#171921] text-[#8A8F9C] font-mono text-xs border-2 border-black touch-target"
+                className="hidden sm:flex px-2.5 py-1.5 bg-[var(--surface)] text-[var(--text-muted)] font-mono text-xs border-2 border-[var(--border)] touch-target"
                 title="Toggle Fullscreen (F)"
               >
                 {isFullscreen ? 'EXIT 🗗' : 'FULL 🗖'}
@@ -392,7 +392,7 @@ export default function Reader() {
                 type="button"
                 disabled={chapter.nextNumber == null}
                 onClick={() => goToChapter(chapter.nextNumber)}
-                className="px-3 py-1.5 bg-[#E8452C] disabled:bg-[#171921] text-[#F2EDE4] font-heading font-bold text-xs uppercase border-2 border-black shadow-[2px_2px_0_#000] touch-target disabled:opacity-40"
+                className="px-3 py-1.5 bg-[var(--accent)] text-[var(--accent-contrast)] disabled:bg-[var(--surface)] text-[var(--text-primary)] font-heading font-bold text-xs uppercase border-2 border-[var(--border)] shadow-[1px_1px_0_var(--border)] touch-target disabled:opacity-40"
               >
                 NEXT →
               </button>
@@ -423,7 +423,7 @@ export default function Reader() {
                 key={p.id}
                 id={`page-${p.pageNumber}`}
                 data-page={p.pageNumber}
-                className="relative w-full bg-[#0E0F13] flex justify-center mb-1"
+                className="relative w-full bg-[var(--bg)] flex justify-center mb-1"
               >
                 <img
                   src={p.imageUrl}
@@ -437,38 +437,38 @@ export default function Reader() {
 
             {/* End of Chapter Section */}
             <div className="py-12 px-4 text-center max-w-lg mx-auto">
-              <div className="p-6 bg-[#171921] border-2 border-black shadow-[4px_4px_0_#000]">
-                <span className="font-mono text-xs text-[#3FB27F] font-bold uppercase tracking-wider">
+              <div className="p-6 bg-[var(--surface)] border-2 border-[var(--border)] shadow-[2px_2px_0_var(--border)]">
+                <span className="font-mono text-xs text-[var(--text-primary)] font-bold uppercase tracking-wider">
                   ✓ CHAPTER {chapter.number} COMPLETED
                 </span>
-                <h3 className="font-heading font-black text-xl text-[#F2EDE4] mt-2 mb-4">
+                <h3 className="font-heading font-black text-xl text-[var(--text-primary)] mt-2 mb-4">
                   READY FOR THE NEXT CHAPTER?
                 </h3>
                 {chapter.nextNumber != null ? (
                   <button
                     type="button"
                     onClick={() => goToChapter(chapter.nextNumber)}
-                    className="w-full py-3 bg-[#E8452C] hover:bg-[#f1523a] text-[#F2EDE4] font-heading font-bold text-sm uppercase tracking-wider border-2 border-black shadow-[3px_3px_0_#000] min-h-[44px]"
+                    className="w-full py-3 bg-[var(--accent)] text-[var(--accent-contrast)] hover:opacity-90 text-[var(--text-primary)] font-heading font-bold text-sm uppercase tracking-wider border-2 border-[var(--border)] shadow-[2px_2px_0_var(--border)] min-h-[44px]"
                   >
                     READ CHAPTER {chapter.nextNumber} →
                   </button>
                 ) : (
-                  <p className="font-mono text-xs text-[#8A8F9C]">
+                  <p className="font-mono text-xs text-[var(--text-muted)]">
                     You have caught up with the latest serialized chapter!
                   </p>
                 )}
-                <div className="mt-4 pt-4 border-t border-[#1E2230] flex justify-between">
+                <div className="mt-4 pt-4 border-t border-[var(--border)] flex justify-between">
                   <button
                     type="button"
                     disabled={chapter.previousNumber == null}
                     onClick={() => goToChapter(chapter.previousNumber)}
-                    className="font-mono text-xs text-[#8A8F9C] hover:text-[#F2EDE4] disabled:opacity-30 touch-target"
+                    className="font-mono text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] disabled:opacity-30 touch-target"
                   >
                     ← PREV CH.
                   </button>
                   <Link
                     to={`/series/${encodeURIComponent(slug)}`}
-                    className="font-mono text-xs text-[#E8452C] hover:underline touch-target flex items-center"
+                    className="font-mono text-xs text-[var(--accent)] hover:underline touch-target flex items-center"
                   >
                     DOSSIER
                   </Link>
@@ -518,28 +518,28 @@ export default function Reader() {
           aria-label="Reader Pagination HUD"
           className="absolute bottom-4 inset-x-0 z-40 flex flex-col items-center justify-center px-4 pb-safe pointer-events-none transition-all duration-150"
         >
-          <div className="pointer-events-auto flex flex-col sm:flex-row items-center gap-3 px-4 py-2.5 bg-[#171921] border-2 border-black shadow-[4px_4px_0_#000] font-mono text-xs max-w-md w-full">
+          <div className="pointer-events-auto flex flex-col sm:flex-row items-center gap-3 px-4 py-2.5 bg-[var(--surface)] border-2 border-[var(--border)] shadow-[2px_2px_0_var(--border)] font-mono text-xs max-w-md w-full">
             {/* Page Nav controls in single mode */}
             <div className="flex items-center justify-between w-full sm:w-auto gap-2">
               <button
                 type="button"
                 onClick={prevPage}
                 disabled={currentPage <= 1 && chapter.previousNumber == null}
-                className="px-2 py-1 bg-[#0E0F13] hover:bg-[#E8452C] text-[#F2EDE4] font-bold border border-black disabled:opacity-40 touch-target"
+                className="px-2 py-1 bg-[var(--bg)] hover:bg-[var(--accent)] text-[var(--text-primary)] font-bold border border-[var(--border)] disabled:opacity-40 touch-target"
                 title="Previous page"
               >
                 ◀
               </button>
 
-              <span className="font-bold text-[#F2EDE4] shrink-0">
-                PAGE <span className="text-[#E8452C]">{currentPage}</span> / {totalPages}
+              <span className="font-bold text-[var(--text-primary)] shrink-0">
+                PAGE <span className="text-[var(--accent)]">{currentPage}</span> / {totalPages}
               </span>
 
               <button
                 type="button"
                 onClick={nextPage}
                 disabled={currentPage >= totalPages && chapter.nextNumber == null}
-                className="px-2 py-1 bg-[#0E0F13] hover:bg-[#E8452C] text-[#F2EDE4] font-bold border border-black disabled:opacity-40 touch-target"
+                className="px-2 py-1 bg-[var(--bg)] hover:bg-[var(--accent)] text-[var(--text-primary)] font-bold border border-[var(--border)] disabled:opacity-40 touch-target"
                 title="Next page"
               >
                 ▶
@@ -555,7 +555,7 @@ export default function Reader() {
                 value={currentPage}
                 onChange={handleSliderChange}
                 aria-label="Page slider scrubber"
-                className="w-full accent-[#E8452C] cursor-pointer bg-[#0E0F13] h-2 rounded-none border border-black"
+                className="w-full accent-[var(--accent)] cursor-pointer bg-[var(--bg)] h-2 rounded-none border border-[var(--border)]"
               />
             </div>
           </div>

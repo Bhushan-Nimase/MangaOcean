@@ -1,0 +1,1 @@
+import{j as t,L as e}from"./index-C3P9h0hY.js";function a(){return t.jsxs("div",{className:"py-24 text-center",children:[t.jsx("p",{className:"font-display text-6xl font-bold text-accent",children:"404"}),t.jsx("p",{className:"mt-3 text-mute",children:"That page doesn't exist."}),t.jsx(e,{to:"/",className:"btn mt-6",children:"Back to browse"})]})}export{a as default};

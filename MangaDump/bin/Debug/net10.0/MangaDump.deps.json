@@ -8,12 +8,12 @@
     ".NETCoreApp,Version=v10.0": {
       "MangaDump/1.0.0": {
         "dependencies": {
-          "Microsoft.AspNetCore.Authentication.JwtBearer": "10.0.14",
-          "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "10.0.14",
-          "Microsoft.AspNetCore.OpenApi": "10.0.14",
-          "Microsoft.EntityFrameworkCore.Design": "10.0.14",
+          "Microsoft.AspNetCore.Authentication.JwtBearer": "10.0.15",
+          "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "10.0.15",
+          "Microsoft.AspNetCore.OpenApi": "10.0.15",
+          "Microsoft.EntityFrameworkCore.Design": "10.0.15",
           "Microsoft.EntityFrameworkCore.SqlServer": "10.0.13",
-          "Microting.EntityFrameworkCore.MySql": "10.0.13"
+          "Microting.EntityFrameworkCore.MySql": "10.0.14"
         },
         "runtime": {
           "MangaDump.dll": {}
@@ -56,38 +56,38 @@
           }
         }
       },
-      "Microsoft.AspNetCore.Authentication.JwtBearer/10.0.14": {
+      "Microsoft.AspNetCore.Authentication.JwtBearer/10.0.15": {
         "dependencies": {
           "Microsoft.IdentityModel.Protocols.OpenIdConnect": "8.19.2"
         },
         "runtime": {
           "lib/net10.0/Microsoft.AspNetCore.Authentication.JwtBearer.dll": {
-            "assemblyVersion": "10.0.14.0",
-            "fileVersion": "10.0.1426.52326",
+            "assemblyVersion": "10.0.15.0",
+            "fileVersion": "10.0.1526.53008",
             "localPath": "Microsoft.AspNetCore.Authentication.JwtBearer.dll"
           }
         }
       },
-      "Microsoft.AspNetCore.Identity.EntityFrameworkCore/10.0.14": {
+      "Microsoft.AspNetCore.Identity.EntityFrameworkCore/10.0.15": {
         "dependencies": {
-          "Microsoft.EntityFrameworkCore.Relational": "10.0.14"
+          "Microsoft.EntityFrameworkCore.Relational": "10.0.15"
         },
         "runtime": {
           "lib/net10.0/Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll": {
-            "assemblyVersion": "10.0.14.0",
-            "fileVersion": "10.0.1426.52326",
+            "assemblyVersion": "10.0.15.0",
+            "fileVersion": "10.0.1526.53008",
             "localPath": "Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll"
           }
         }
       },
-      "Microsoft.AspNetCore.OpenApi/10.0.14": {
+      "Microsoft.AspNetCore.OpenApi/10.0.15": {
         "dependencies": {
-          "Microsoft.OpenApi": "2.12.2"
+          "Microsoft.OpenApi": "2.13.0"
         },
         "runtime": {
           "lib/net10.0/Microsoft.AspNetCore.OpenApi.dll": {
-            "assemblyVersion": "10.0.14.0",
-            "fileVersion": "10.0.1426.52326",
+            "assemblyVersion": "10.0.15.0",
+            "fileVersion": "10.0.1526.53008",
             "localPath": "Microsoft.AspNetCore.OpenApi.dll"
           }
         }
@@ -575,55 +575,55 @@
           }
         }
       },
-      "Microsoft.EntityFrameworkCore/10.0.14": {
+      "Microsoft.EntityFrameworkCore/10.0.15": {
         "dependencies": {
-          "Microsoft.EntityFrameworkCore.Abstractions": "10.0.14"
+          "Microsoft.EntityFrameworkCore.Abstractions": "10.0.15"
         },
         "runtime": {
           "lib/net10.0/Microsoft.EntityFrameworkCore.dll": {
-            "assemblyVersion": "10.0.14.0",
-            "fileVersion": "10.0.1426.52326",
+            "assemblyVersion": "10.0.15.0",
+            "fileVersion": "10.0.1526.53008",
             "localPath": "Microsoft.EntityFrameworkCore.dll"
           }
         }
       },
-      "Microsoft.EntityFrameworkCore.Abstractions/10.0.14": {
+      "Microsoft.EntityFrameworkCore.Abstractions/10.0.15": {
         "runtime": {
           "lib/net10.0/Microsoft.EntityFrameworkCore.Abstractions.dll": {
-            "assemblyVersion": "10.0.14.0",
-            "fileVersion": "10.0.1426.52326",
+            "assemblyVersion": "10.0.15.0",
+            "fileVersion": "10.0.1526.53008",
             "localPath": "Microsoft.EntityFrameworkCore.Abstractions.dll"
           }
         }
       },
-      "Microsoft.EntityFrameworkCore.Design/10.0.14": {
+      "Microsoft.EntityFrameworkCore.Design/10.0.15": {
         "dependencies": {
           "Humanizer.Core": "2.14.1",
           "Microsoft.Build.Framework": "18.0.2",
           "Microsoft.CodeAnalysis.CSharp": "5.0.0",
           "Microsoft.CodeAnalysis.CSharp.Workspaces": "5.0.0",
           "Microsoft.CodeAnalysis.Workspaces.MSBuild": "5.0.0",
-          "Microsoft.EntityFrameworkCore.Relational": "10.0.14",
-          "Microsoft.Extensions.DependencyModel": "10.0.14",
+          "Microsoft.EntityFrameworkCore.Relational": "10.0.15",
+          "Microsoft.Extensions.DependencyModel": "10.0.15",
           "Mono.TextTemplating": "3.0.0",
           "Newtonsoft.Json": "13.0.4"
         },
         "runtime": {
           "lib/net10.0/Microsoft.EntityFrameworkCore.Design.dll": {
-            "assemblyVersion": "10.0.14.0",
-            "fileVersion": "10.0.1426.52326",
+            "assemblyVersion": "10.0.15.0",
+            "fileVersion": "10.0.1526.53008",
             "localPath": "Microsoft.EntityFrameworkCore.Design.dll"
           }
         }
       },
-      "Microsoft.EntityFrameworkCore.Relational/10.0.14": {
+      "Microsoft.EntityFrameworkCore.Relational/10.0.15": {
         "dependencies": {
-          "Microsoft.EntityFrameworkCore": "10.0.14"
+          "Microsoft.EntityFrameworkCore": "10.0.15"
         },
         "runtime": {
           "lib/net10.0/Microsoft.EntityFrameworkCore.Relational.dll": {
-            "assemblyVersion": "10.0.14.0",
-            "fileVersion": "10.0.1426.52326",
+            "assemblyVersion": "10.0.15.0",
+            "fileVersion": "10.0.1526.53008",
             "localPath": "Microsoft.EntityFrameworkCore.Relational.dll"
           }
         }
@@ -631,7 +631,7 @@
       "Microsoft.EntityFrameworkCore.SqlServer/10.0.13": {
         "dependencies": {
           "Microsoft.Data.SqlClient": "6.1.7",
-          "Microsoft.EntityFrameworkCore.Relational": "10.0.14"
+          "Microsoft.EntityFrameworkCore.Relational": "10.0.15"
         },
         "runtime": {
           "lib/net10.0/Microsoft.EntityFrameworkCore.SqlServer.dll": {
@@ -641,11 +641,11 @@
           }
         }
       },
-      "Microsoft.Extensions.DependencyModel/10.0.14": {
+      "Microsoft.Extensions.DependencyModel/10.0.15": {
         "runtime": {
           "lib/net10.0/Microsoft.Extensions.DependencyModel.dll": {
-            "assemblyVersion": "10.0.0.14",
-            "fileVersion": "10.0.1426.52326",
+            "assemblyVersion": "10.0.0.15",
+            "fileVersion": "10.0.1526.53008",
             "localPath": "Microsoft.Extensions.DependencyModel.dll"
           }
         }
@@ -806,11 +806,11 @@
           }
         }
       },
-      "Microsoft.OpenApi/2.12.2": {
+      "Microsoft.OpenApi/2.13.0": {
         "runtime": {
           "lib/net8.0/Microsoft.OpenApi.dll": {
-            "assemblyVersion": "2.12.2.0",
-            "fileVersion": "2.12.2.0",
+            "assemblyVersion": "2.13.0.0",
+            "fileVersion": "2.13.0.0",
             "localPath": "Microsoft.OpenApi.dll"
           }
         }
@@ -833,15 +833,15 @@
           }
         }
       },
-      "Microting.EntityFrameworkCore.MySql/10.0.13": {
+      "Microting.EntityFrameworkCore.MySql/10.0.14": {
         "dependencies": {
-          "Microsoft.EntityFrameworkCore.Relational": "10.0.14",
+          "Microsoft.EntityFrameworkCore.Relational": "10.0.15",
           "MySqlConnector": "2.6.2"
         },
         "runtime": {
           "lib/net10.0/Microting.EntityFrameworkCore.MySql.dll": {
-            "assemblyVersion": "10.0.13.0",
-            "fileVersion": "10.0.13.0",
+            "assemblyVersion": "10.0.14.0",
+            "fileVersion": "10.0.14.0",
             "localPath": "Microting.EntityFrameworkCore.MySql.dll"
           }
         }
@@ -1034,26 +1034,26 @@
       "path": "humanizer.core/2.14.1",
       "hashPath": "humanizer.core.2.14.1.nupkg.sha512"
     },
-    "Microsoft.AspNetCore.Authentication.JwtBearer/10.0.14": {
+    "Microsoft.AspNetCore.Authentication.JwtBearer/10.0.15": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-DaTs32NtRkTabidrvhLhcXpa+Uguw0rN5FaX8Q1HmzbYtcI72iSauYlN4WmqbrXp6QQoB8fmZlHk5/bjiMTY7A==",
-      "path": "microsoft.aspnetcore.authentication.jwtbearer/10.0.14",
-      "hashPath": "microsoft.aspnetcore.authentication.jwtbearer.10.0.14.nupkg.sha512"
+      "sha512": "sha512-Y8VbPrQuABpTkMrqO/K2URdfqBBheri/YDcB+sO530arpqsy7vsd/go/YfEP8XaRkACWPQV2gPxedl7dnxp0zg==",
+      "path": "microsoft.aspnetcore.authentication.jwtbearer/10.0.15",
+      "hashPath": "microsoft.aspnetcore.authentication.jwtbearer.10.0.15.nupkg.sha512"
     },
-    "Microsoft.AspNetCore.Identity.EntityFrameworkCore/10.0.14": {
+    "Microsoft.AspNetCore.Identity.EntityFrameworkCore/10.0.15": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-GPU3K0HaLlYu0dnocEglRhrnYRu6VTJocynD5TF8I2lvcMsNzhv46WJLxh/USxu6hgmOrNZH/VhGl4ckdiPHpg==",
-      "path": "microsoft.aspnetcore.identity.entityframeworkcore/10.0.14",
-      "hashPath": "microsoft.aspnetcore.identity.entityframeworkcore.10.0.14.nupkg.sha512"
+      "sha512": "sha512-vazYMsviWu/+efWfWiD95ZHZZ/SUf10MAfWeJ8ADK8oa5SjLO41NE7ii0eVQhHqWBBXh4s0zMQor2F8J25Oh5g==",
+      "path": "microsoft.aspnetcore.identity.entityframeworkcore/10.0.15",
+      "hashPath": "microsoft.aspnetcore.identity.entityframeworkcore.10.0.15.nupkg.sha512"
     },
-    "Microsoft.AspNetCore.OpenApi/10.0.14": {
+    "Microsoft.AspNetCore.OpenApi/10.0.15": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-3M6yO4nv8fmvM/1X7DqQcMxw/ptNLBcUzZt19SBEyfZF32gqZuwoPNnYd1xlDnFvQOGOkZDncf7p9E24blcTkQ==",
-      "path": "microsoft.aspnetcore.openapi/10.0.14",
-      "hashPath": "microsoft.aspnetcore.openapi.10.0.14.nupkg.sha512"
+      "sha512": "sha512-pptFDPMWyPDDtt68s/HsvLYeHJ0WQtntjyve6ztp/5MrLOEzdZvafYIyWSeErtexIGaB8XGYCnnUK8T/Vn4MwQ==",
+      "path": "microsoft.aspnetcore.openapi/10.0.15",
+      "hashPath": "microsoft.aspnetcore.openapi.10.0.15.nupkg.sha512"
     },
     "Microsoft.Bcl.AsyncInterfaces/8.0.0": {
       "type": "package",
@@ -1125,33 +1125,33 @@
       "path": "microsoft.data.sqlclient.sni.runtime/6.0.3",
       "hashPath": "microsoft.data.sqlclient.sni.runtime.6.0.3.nupkg.sha512"
     },
-    "Microsoft.EntityFrameworkCore/10.0.14": {
+    "Microsoft.EntityFrameworkCore/10.0.15": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-vY3931PYPIDBbKovGHbACmpOWvURvKNyRXfCjMh5yLW+FH6vLWeqUu2xzSCRo4Oz4tgx9GYpd0JlV5LDyAoQdg==",
-      "path": "microsoft.entityframeworkcore/10.0.14",
-      "hashPath": "microsoft.entityframeworkcore.10.0.14.nupkg.sha512"
+      "sha512": "sha512-cp0ocqFrk6SXPy5xAI4gf2RlTk7jO4LcybDGWKp5F5zjPKyn2fEulElXIrCWreQFe8/4u01xoVhscrabhOOnhw==",
+      "path": "microsoft.entityframeworkcore/10.0.15",
+      "hashPath": "microsoft.entityframeworkcore.10.0.15.nupkg.sha512"
     },
-    "Microsoft.EntityFrameworkCore.Abstractions/10.0.14": {
+    "Microsoft.EntityFrameworkCore.Abstractions/10.0.15": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-/SaznoTTFfKzxYEbCPAwwKBR3XT92DZgH4jJ3/cqs2skP3o2D+TL6i9Aaj+8Azwtu6/sRd0ve4P2mN12nfVmCw==",
-      "path": "microsoft.entityframeworkcore.abstractions/10.0.14",
-      "hashPath": "microsoft.entityframeworkcore.abstractions.10.0.14.nupkg.sha512"
+      "sha512": "sha512-aLHlTnngp1CcWF5gWbqNwcfROjINCaQVKoySCFpl8O/EQaCdvtW+miv9KoSpKDtWIN+W7lZ8yr4KnbK3hp9oYQ==",
+      "path": "microsoft.entityframeworkcore.abstractions/10.0.15",
+      "hashPath": "microsoft.entityframeworkcore.abstractions.10.0.15.nupkg.sha512"
     },
-    "Microsoft.EntityFrameworkCore.Design/10.0.14": {
+    "Microsoft.EntityFrameworkCore.Design/10.0.15": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-hRaYw8yzhpGq3Yz9apZrr/tp6FeBDUiAq4zJELRxQH1J1PfSBb2uGZoXlOL6EoSB3/M+OMpIjHDH0aOfgwyUUQ==",
-      "path": "microsoft.entityframeworkcore.design/10.0.14",
-      "hashPath": "microsoft.entityframeworkcore.design.10.0.14.nupkg.sha512"
+      "sha512": "sha512-qCTGE4sLT4BJECCedcx5AYXlj9cc3mDgtWyxyeGAQxxpxSFh0nJ0tb/8djU/nVdtILlrXSWAisMeMOIFfPO1WA==",
+      "path": "microsoft.entityframeworkcore.design/10.0.15",
+      "hashPath": "microsoft.entityframeworkcore.design.10.0.15.nupkg.sha512"
     },
-    "Microsoft.EntityFrameworkCore.Relational/10.0.14": {
+    "Microsoft.EntityFrameworkCore.Relational/10.0.15": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-Ut0kgtfoKX9QElQVEXSEAgdQc79jISWStVWSOhfPDDHNSKMwFzSXG3gtdYFTAbsBoV+8NtXdVaj4xwdqeky8UA==",
-      "path": "microsoft.entityframeworkcore.relational/10.0.14",
-      "hashPath": "microsoft.entityframeworkcore.relational.10.0.14.nupkg.sha512"
+      "sha512": "sha512-8rEj7IN4+cW1fXkENqCsHeqDrty3izIvWIw6YlXA3sYLPpie1S1MMAWrF3/QjPSI9AWL3sXT6tQqBeNeX6QWEw==",
+      "path": "microsoft.entityframeworkcore.relational/10.0.15",
+      "hashPath": "microsoft.entityframeworkcore.relational.10.0.15.nupkg.sha512"
     },
     "Microsoft.EntityFrameworkCore.SqlServer/10.0.13": {
       "type": "package",
@@ -1160,12 +1160,12 @@
       "path": "microsoft.entityframeworkcore.sqlserver/10.0.13",
       "hashPath": "microsoft.entityframeworkcore.sqlserver.10.0.13.nupkg.sha512"
     },
-    "Microsoft.Extensions.DependencyModel/10.0.14": {
+    "Microsoft.Extensions.DependencyModel/10.0.15": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-N8OcqM0370wSXMJ3ZxO66rSElHrIgxvpfUn0vV7zRj7NvKo0nfwgEoTmC3Yz3860o60IaQ4KIPyeLIGX9EeNWA==",
-      "path": "microsoft.extensions.dependencymodel/10.0.14",
-      "hashPath": "microsoft.extensions.dependencymodel.10.0.14.nupkg.sha512"
+      "sha512": "sha512-087ome/PndkacsUGmB6OoTyhQ3UwoSRqv9odKbvdD4h3o6TqSIVIK/v1WaNKZ/oiMUVuMcV0l2yXdt55RHRxGw==",
+      "path": "microsoft.extensions.dependencymodel/10.0.15",
+      "hashPath": "microsoft.extensions.dependencymodel.10.0.15.nupkg.sha512"
     },
     "Microsoft.Identity.Client/4.84.2": {
       "type": "package",
@@ -1237,12 +1237,12 @@
       "path": "microsoft.identitymodel.tokens/8.19.2",
       "hashPath": "microsoft.identitymodel.tokens.8.19.2.nupkg.sha512"
     },
-    "Microsoft.OpenApi/2.12.2": {
+    "Microsoft.OpenApi/2.13.0": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-ZkT7qiJe0Kj0+DTZOZo+xrDy1kNmdsWFQVPIQLNx9ZJ0T9cB2LG7r+Bi60so8/+yg1nkS7QCPadrzsTG4VPKrA==",
-      "path": "microsoft.openapi/2.12.2",
-      "hashPath": "microsoft.openapi.2.12.2.nupkg.sha512"
+      "sha512": "sha512-wavlgBYnn7uU/ZGhFHNl0UlDOlwz+6KRduKkqdCCbfxxANaQ1rmBpETVGdwXanAM6twQOxsvI3CBEGF4OScbeQ==",
+      "path": "microsoft.openapi/2.13.0",
+      "hashPath": "microsoft.openapi.2.13.0.nupkg.sha512"
     },
     "Microsoft.SqlServer.Server/1.0.0": {
       "type": "package",
@@ -1258,12 +1258,12 @@
       "path": "microsoft.visualstudio.solutionpersistence/1.0.52",
       "hashPath": "microsoft.visualstudio.solutionpersistence.1.0.52.nupkg.sha512"
     },
-    "Microting.EntityFrameworkCore.MySql/10.0.13": {
+    "Microting.EntityFrameworkCore.MySql/10.0.14": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-0+6lEvFdT/AphBChbq0INh3dd0jonXCtIWGMEY/eLDXbwxr6WjkIUtzyNS+pqZi+1GIc9y5IdpWgrRJQ0BNthA==",
-      "path": "microting.entityframeworkcore.mysql/10.0.13",
-      "hashPath": "microting.entityframeworkcore.mysql.10.0.13.nupkg.sha512"
+      "sha512": "sha512-o1TXuewTu3cJNaJAzPtTZctJDgyrx1QnV8oHiGfWeYcGDyV0zx/AOEujQ8226Him6qcYsy2X3fFy13IgaFPI0Q==",
+      "path": "microting.entityframeworkcore.mysql/10.0.14",
+      "hashPath": "microting.entityframeworkcore.mysql.10.0.14.nupkg.sha512"
     },
     "Mono.TextTemplating/3.0.0": {
       "type": "package",

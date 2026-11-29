@@ -9,17 +9,17 @@ export default function Button({
   ...props
 }) {
   const baseClasses =
-    'inline-flex items-center justify-center font-heading font-bold uppercase tracking-wider transition-all select-none focus:outline-none focus:ring-2 focus:ring-[#E8452C] disabled:opacity-50 disabled:cursor-not-allowed touch-target'
+    'inline-flex items-center justify-center font-heading font-bold uppercase tracking-wider transition-all select-none focus:outline-none focus:ring-2 focus:ring-[var(--accent)] disabled:opacity-50 disabled:cursor-not-allowed touch-target'
 
   const variants = {
     primary:
-      'bg-[#E8452C] text-[#F2EDE4] border-2 border-black shadow-[3px_3px_0_#000] hover:bg-[#f1523a] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[4px_4px_0_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#000]',
+      'bg-[var(--accent)] text-[var(--accent-contrast)] text-[var(--text-primary)] border-2 border-[var(--border)] shadow-[2px_2px_0_var(--border)] hover:opacity-90 hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[2px_2px_0_var(--border)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_var(--border)]',
     secondary:
-      'bg-[#171921] text-[#F2EDE4] border-2 border-black shadow-[3px_3px_0_#000] hover:bg-[#1E2230] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[4px_4px_0_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#000]',
+      'bg-[var(--surface)] text-[var(--text-primary)] border-2 border-[var(--border)] shadow-[2px_2px_0_var(--border)] hover:bg-[var(--surface)] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[2px_2px_0_var(--border)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_var(--border)]',
     outline:
-      'bg-transparent text-[#F2EDE4] border-2 border-[#1E2230] hover:border-[#E8452C] hover:text-[#E8452C]',
+      'bg-transparent text-[var(--text-primary)] border-2 border-[var(--border)] hover:border-[var(--accent)] hover:text-[var(--accent)]',
     ghost:
-      'bg-transparent text-[#8A8F9C] hover:text-[#F2EDE4] hover:bg-[#171921]',
+      'bg-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface)]',
   }
 
   const sizes = {

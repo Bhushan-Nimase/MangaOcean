@@ -6,7 +6,7 @@ export default function SkeletonCard({ count = 1 }) {
       {items.map((key) => (
         <div
           key={key}
-          className="flex flex-col border-2 border-black bg-[#171921] shadow-[4px_4px_0_#000] overflow-hidden"
+          className="flex flex-col border-2 border-[var(--border)] bg-[var(--surface)] shadow-[2px_2px_0_var(--border)] overflow-hidden"
         >
           {/* Cover ratio 2:3 */}
           <div className="relative aspect-[2/3] w-full print-skeleton" />

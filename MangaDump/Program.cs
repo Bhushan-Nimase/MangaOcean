@@ -37,8 +37,25 @@ namespace MangaDump
                     new MySqlServerVersion(new Version(8, 0, 36)),
                     mysql => mysql.EnableRetryOnFailure()));
 
-            builder.Services.AddScoped<IFileStorage, LocalFileStorage>();
+            // Stateless (only needs the web root path), so it can be shared. BulkImportService is a singleton and uses it.
+            builder.Services.AddSingleton<IFileStorage, LocalFileStorage>();
             builder.Services.AddSingleton<ContentCache>();
+
+            // Resilient bulk import background service for MangaDex
+            builder.Services.AddSingleton<BulkImportService>();
+
+            // Admin metadata import (AniList / MangaDex). No redirects: cover downloads must stay on the allowed hosts.
+            builder.Services.AddHttpClient<ImportService>(c =>
+                {
+                    c.Timeout = TimeSpan.FromSeconds(30);
+                    c.DefaultRequestHeaders.UserAgent.ParseAdd(BulkImportService.UserAgentHeader);
+                    c.DefaultRequestHeaders.Remove("Via");
+                })
+                .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+                {
+                    AllowAutoRedirect = false,
+                    AutomaticDecompression = System.Net.DecompressionMethods.GZip | System.Net.DecompressionMethods.Deflate
+                });
 
             // gzip/brotli for JSON, JS and CSS (images are already compressed, so they're skipped by default)
             builder.Services.AddResponseCompression(o => o.EnableForHttps = true);
@@ -171,7 +188,7 @@ namespace MangaDump
                 // The React build only needs same-origin scripts/styles/images/API calls
                 headers["Content-Security-Policy"] =
                     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-                    "font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://picsum.photos https://fastly.picsum.photos; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+                    "font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://picsum.photos https://fastly.picsum.photos https://s4.anilist.co; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
                 await next();
             });
 

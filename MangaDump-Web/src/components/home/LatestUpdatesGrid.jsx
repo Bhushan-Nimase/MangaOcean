@@ -5,16 +5,16 @@ export default function LatestUpdatesGrid({ items = [], isLoading = false }) {
   return (
     <section aria-labelledby="latest-updates-heading" className="w-full my-6">
       {/* Section Header */}
-      <div className="flex items-center justify-between pb-3 mb-4 border-b-2 border-black">
+      <div className="flex items-center justify-between pb-3 mb-4 border-b-2 border-[var(--border)]">
         <div className="flex items-center gap-2.5">
-          <span className="w-3 h-3 bg-[#E8452C] border border-black shadow-[1px_1px_0_#000]" />
+          <span className="w-3 h-3 bg-[var(--accent)] text-[var(--accent-contrast)] border border-[var(--border)] shadow-[1px_1px_0_var(--border)]" />
           <h2
             id="latest-updates-heading"
-            className="font-heading font-black text-xl sm:text-2xl uppercase tracking-tight text-[#F2EDE4]"
+            className="font-heading font-black text-xl sm:text-2xl uppercase tracking-tight text-[var(--text-primary)]"
           >
             LATEST RELEASES
           </h2>
-          <span className="ml-2 font-mono text-xs text-[#8A8F9C] uppercase tracking-wider hidden sm:inline-block">
+          <span className="ml-2 font-mono text-xs text-[var(--text-muted)] uppercase tracking-wider hidden sm:inline-block">
             / FRESH FROM THE PRESS
           </span>
         </div>
@@ -29,11 +29,11 @@ export default function LatestUpdatesGrid({ items = [], isLoading = false }) {
             <MangaCard key={manga.id} manga={manga} />
           ))
         ) : (
-          <div className="col-span-full py-16 text-center border-2 border-dashed border-[#1E2230] bg-[#171921] p-8">
-            <p className="font-heading font-bold text-lg text-[#F2EDE4]">
+          <div className="col-span-full py-16 text-center border-2 border-dashed border-[var(--border)] bg-[var(--surface)] p-8">
+            <p className="font-heading font-bold text-lg text-[var(--text-primary)]">
               NO TITLES DISPATCHED YET
             </p>
-            <p className="font-sans text-sm text-[#8A8F9C] mt-1">
+            <p className="font-sans text-sm text-[var(--text-muted)] mt-1">
               Check back soon for latest serialized manga chapters.
             </p>
           </div>

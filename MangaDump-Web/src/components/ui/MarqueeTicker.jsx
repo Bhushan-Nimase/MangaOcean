@@ -8,12 +8,12 @@ export default function MarqueeTicker({ items = [] }) {
   const tickerItems = [...items.slice(0, 10), ...items.slice(0, 10)]
 
   return (
-    <div className="relative w-full overflow-hidden bg-[#171921] border-y-2 border-black py-2 my-4 select-none">
+    <div className="relative w-full overflow-hidden bg-[var(--surface)] border-y-2 border-[var(--border)] py-2 my-4 select-none">
       {/* Visual speed-line hatch on edges for print feel */}
       <div className="flex items-center">
         {/* Fixed label on desktop */}
-        <div className="shrink-0 z-20 px-3 py-1 bg-[#E8452C] text-[#F2EDE4] font-heading font-black text-xs uppercase tracking-wider border-r-2 border-black shadow-[2px_0_0_#000] flex items-center gap-1.5">
-          <span className="w-2 h-2 bg-[#F2EDE4] animate-pulse" />
+        <div className="shrink-0 z-20 px-3 py-1 bg-[var(--accent)] text-[var(--accent-contrast)] text-[var(--text-primary)] font-heading font-black text-xs uppercase tracking-wider border-r-2 border-[var(--border)] shadow-[1px_0_0_var(--border)] flex items-center gap-1.5">
+          <span className="w-2 h-2 bg-[var(--text-primary)] animate-pulse" />
           <span>LATEST DISPATCH</span>
         </div>
 
@@ -26,18 +26,18 @@ export default function MarqueeTicker({ items = [] }) {
                 <Link
                   key={`${item.id}-${idx}`}
                   to={`/series/${encodeURIComponent(item.slug)}`}
-                  className="inline-flex items-center gap-2 text-xs font-mono text-[#F2EDE4] hover:text-[#E8452C] transition-colors focus:outline-none"
+                  className="inline-flex items-center gap-2 text-xs font-mono text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors focus:outline-none"
                 >
-                  <span className="font-heading font-bold text-sm text-[#F2EDE4]">
+                  <span className="font-heading font-bold text-sm text-[var(--text-primary)]">
                     {item.title}
                   </span>
                   {item.latestChapterNumber !== null && (
-                    <span className="px-1.5 py-0.5 bg-[#0E0F13] text-[#3FB27F] font-bold border border-black text-[10px]">
+                    <span className="px-1.5 py-0.5 bg-[var(--bg)] text-[var(--text-primary)] font-bold border border-[var(--border)] text-[10px]">
                       CH. {item.latestChapterNumber}
                     </span>
                   )}
-                  {rel && <span className="text-[#8A8F9C] text-[10px]">({rel})</span>}
-                  <span className="text-[#E8452C] font-black mx-2 select-none">///</span>
+                  {rel && <span className="text-[var(--text-muted)] text-[10px]">({rel})</span>}
+                  <span className="text-[var(--accent)] font-black mx-2 select-none">///</span>
                 </Link>
               )
             })}
